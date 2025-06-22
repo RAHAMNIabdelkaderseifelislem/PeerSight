@@ -11,8 +11,7 @@ REVIEW_RECOMMENDATION_OPTIONS = ["Accept", "Minor Revision", "Major Revision", "
 # --- Prompt Template ---
 
 # --- New Prompt for Specialty Determination ---
-SPECIALTY_DETERMINATION_PROMPT_TEMPLATE = textwrap.dedent(
-    """
+SPECIALTY_DETERMINATION_PROMPT_TEMPLATE = textwrap.dedent("""
     You are an expert academic editor tasked with classifying research papers.
     Based on the provided abstract and optional keywords, determine the primary academic specialty or sub-field of this paper.
 
@@ -30,8 +29,7 @@ SPECIALTY_DETERMINATION_PROMPT_TEMPLATE = textwrap.dedent(
     {paper_keywords}
 
     **Academic Specialty:**
-    """
-)  # Priming the LLM for the direct answer
+    """)  # Priming the LLM for the direct answer
 
 
 def format_specialty_determination_prompt(
@@ -43,8 +41,7 @@ def format_specialty_determination_prompt(
     )
 
 
-STRICT_PEER_REVIEW_PROMPT_TEMPLATE = textwrap.dedent(
-    """
+STRICT_PEER_REVIEW_PROMPT_TEMPLATE = textwrap.dedent("""
 You are an expert academic journal reviewer providing a rigorous, structured, and impartial peer review.
 The paper's determined primary academic specialty is: **{paper_specialty}**.
 Your review should critically assess general academic merit AND suitability/contribution within **{paper_specialty}**.
@@ -115,8 +112,7 @@ Your review should critically assess general academic merit AND suitability/cont
 --- END PAPER ---
 
 Review Output:
-"""
-)
+""")
 
 
 def format_strict_review_prompt(paper_content: str, paper_specialty: str) -> str:

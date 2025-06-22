@@ -15,7 +15,9 @@ from peersight import prompts
 def test_format_review_prompt_basic():
     """Test basic formatting of the review prompt."""
     test_paper_content = "This is the paper text."
-    formatted_prompt = prompts.format_strict_review_prompt(test_paper_content, "General Academic")
+    formatted_prompt = prompts.format_strict_review_prompt(
+        test_paper_content, "General Academic"
+    )
 
     assert (
         f"--- START PAPER ---\n{test_paper_content}\n--- END PAPER ---"
@@ -36,7 +38,9 @@ def test_format_review_prompt_basic():
 def test_format_review_prompt_empty_content():
     """Test prompt formatting with empty paper content."""
     test_paper_content = ""
-    formatted_prompt = prompts.format_strict_review_prompt(test_paper_content, "General Academic")
+    formatted_prompt = prompts.format_strict_review_prompt(
+        test_paper_content, "General Academic"
+    )
 
     assert (
         f"--- START PAPER ---\n{test_paper_content}\n--- END PAPER ---"
