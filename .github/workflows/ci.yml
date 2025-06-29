@@ -38,13 +38,15 @@ jobs:
         python-version: ["3.9", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
+      # The hosted runner images no longer ship every Python version
+      # (3.9 is missing on ubuntu-latest), so uv installs the requested one.
+      - uses: astral-sh/setup-uv@v5
+      - name: Create virtualenv (Python ${{ matrix.python-version }})
+        run: uv venv --python ${{ matrix.python-version }} .venv
       - name: Install package with dev extras
-        run: pip install -e ".[dev]"
+        run: uv pip install --python .venv/bin/python -e ".[dev]"
       - name: Run tests
-        run: python -m pytest -q
+        run: .venv/bin/python -m pytest -q
 
   build:
     name: Build and check distribution

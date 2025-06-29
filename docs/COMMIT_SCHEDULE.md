@@ -8,7 +8,7 @@ Blackout periods (no commits): January 2026, May 2026, late September 2026 throu
 
 Versions from `v1.0` onward use real time; their commit dates are never altered.
 
-Status: `v0.1.2` is in progress on branch `release/v0.1.2`; all other rows are planned.
+Status: `v0.1.2` is in progress on branch `release/v0.1.2` (PR #23). The 3.9 CI fix was added as a new commit rather than rewriting history.
 
 | Version | Planned timestamp | Subject | Status |
 |---|---|---|---|
@@ -19,6 +19,7 @@ Status: `v0.1.2` is in progress on branch `release/v0.1.2`; all other rows are p
 | v0.1.2 | 2025-06-28T09:31:53+01:00 | ci: add package build check | in progress |
 | v0.1.2 | 2025-06-28T16:31:22+01:00 | ci: add tag-triggered release workflow | in progress |
 | v0.1.2 | 2025-06-29T21:05:36+01:00 | chore: bump version to 0.1.2 | in progress |
+| v0.1.2 | 2025-06-29T22:40:00+01:00 | ci: run Python 3.9 tests via uv (3.9 missing on hosted runners) | in progress |
 | v0.2 | 2025-07-05T19:18:16+01:00 | fix: write review to bare filenames without crashing | planned |
 | v0.2 | 2025-07-06T15:49:44+01:00 | fix: resolve .env from precedence chain, not package path | planned |
 | v0.2 | 2025-07-12T15:43:18+01:00 | fix: validate recommendation against allowed options | planned |
@@ -70,7 +71,7 @@ Status: `v0.1.2` is in progress on branch `release/v0.1.2`; all other rows are p
 
 | Version | Tag | Planned tag timestamp |
 |---|---|---|
-| v0.1.2 | v0.1.2 | 2025-06-29T21:05:36+01:00 |
+| v0.1.2 | v0.1.2 | 2025-06-29T22:40:00+01:00 |
 | v0.2 | v0.2 | 2025-08-09T09:04:27+01:00 |
 | v0.3 | v0.3 | 2025-09-21T19:09:21+01:00 |
 | v0.4 | v0.4 | 2025-12-14T10:05:57+01:00 |
