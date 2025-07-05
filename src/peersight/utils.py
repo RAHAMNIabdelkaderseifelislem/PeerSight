@@ -136,7 +136,9 @@ def write_text_file(file_path: str, content: str, encoding: str = None) -> bool:
         f"Attempting to write {len(content)} characters to file: {file_path} with encoding {resolved_encoding}"
     )
     try:
-        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        parent_dir = os.path.dirname(file_path)
+        if parent_dir:  # os.makedirs("") raises for bare filenames such as "review.md"
+            os.makedirs(parent_dir, exist_ok=True)
         with open(file_path, "w", encoding=resolved_encoding) as f:
             f.write(content)
         logger.info(f"Successfully wrote content to {file_path}")
