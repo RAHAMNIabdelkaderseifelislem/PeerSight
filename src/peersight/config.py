@@ -1,9 +1,32 @@
 import os
+from typing import Optional
 
 from dotenv import load_dotenv
 
-dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
-load_dotenv(dotenv_path=dotenv_path)
+
+def _find_dotenv() -> Optional[str]:
+    """
+    Returns the first existing .env file in this precedence order:
+      1. $PEERSIGHT_ENV (explicit path)
+      2. ./.env in the current working directory
+      3. ~/.config/peersight/.env (user config)
+      4. <source tree>/.env (package-relative; only works from a source checkout)
+    """
+    candidates = [
+        os.getenv("PEERSIGHT_ENV"),
+        os.path.join(os.getcwd(), ".env"),
+        os.path.join(os.path.expanduser("~"), ".config", "peersight", ".env"),
+        os.path.join(os.path.dirname(__file__), "..", "..", ".env"),
+    ]
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return os.path.abspath(candidate)
+    return None
+
+
+DOTENV_PATH = _find_dotenv()
+if DOTENV_PATH:
+    load_dotenv(dotenv_path=DOTENV_PATH)
 
 # --- Ollama Configuration ---
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "deepseek-8b:latest")
