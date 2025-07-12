@@ -124,10 +124,8 @@ def test_parse_review_text_invalid_recommendation():
     {prompts.REVIEW_SECTION_RECOMMENDATION}
     {invalid_rec}"""  # Invalid recommendation
     parsed = parser.parse_review_text(text)
-    # Currently, the parser logs a warning but still returns the dict with raw value
-    assert parsed is not None
-    assert parsed["recommendation"] == invalid_rec
-    # If parser were stricter (return None on invalid rec), this assert would change to `is None`
+    # Invalid recommendations fail validation (issue #8)
+    assert parsed is None
 
 
 def test_parse_review_text_empty_input():

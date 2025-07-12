@@ -92,14 +92,11 @@ def _validate_parsed_data(parsed_data: Dict[str, str]) -> bool:
             processed_recommendation = recommendation.lower().strip(".?! ")
 
             if processed_recommendation not in valid_recommendations:
-                # Log warning but currently don't fail validation based on content
-                logger.warning(
-                    f"Parsing warning: Invalid recommendation content found: '{recommendation}'. "
-                    f"Expected one of {prompts.REVIEW_RECOMMENDATION_OPTIONS}. Storing raw value."
+                logger.error(
+                    f"Parsing validation failed: invalid recommendation '{recommendation}'. "
+                    f"Expected one of {prompts.REVIEW_RECOMMENDATION_OPTIONS}."
                 )
-                # If strict validation is needed:
-                # logger.error(f"Parsing validation failed: Invalid recommendation '{recommendation}'.")
-                # validation_passed = False
+                validation_passed = False
     return validation_passed
 
 

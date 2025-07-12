@@ -30,3 +30,15 @@ def test_find_dotenv_uses_cwd_when_no_explicit(tmp_path, monkeypatch):
     (tmp_path / ".env").write_text("OLLAMA_MODEL=y\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     assert config._find_dotenv() == str((tmp_path / ".env").resolve())
+
+
+def test_parse_rejects_unknown_recommendation():
+    """An unknown recommendation value must fail validation (issue #8)."""
+    from peersight import parser
+
+    text = (
+        "## Summary\nA good paper.\n## Strengths\nClear.\n"
+        "## Weaknesses / Areas for Improvement\nSmall sample.\n"
+        "## Recommendation\nMaybe Accept?"
+    )
+    assert parser.parse_review_text(text) is None
