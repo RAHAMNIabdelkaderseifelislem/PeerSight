@@ -42,3 +42,35 @@ def test_parse_rejects_unknown_recommendation():
         "## Recommendation\nMaybe Accept?"
     )
     assert parser.parse_review_text(text) is None
+
+
+def test_parse_tolerates_heading_variants():
+    """Case, bold headers, '#' level, colons and short names are accepted (issue #9)."""
+    from peersight import parser
+
+    text = (
+        "# summary:\nGood work.\n\n"
+        "**Strengths**\nClear writing.\n\n"
+        "### Weaknesses\nSmall sample.\n\n"
+        "## RECOMMENDATION\nMinor Revision"
+    )
+    parsed = parser.parse_review_text(text)
+    assert parsed is not None
+    assert parsed["summary"] == "Good work."
+    assert parsed["strengths"] == "Clear writing."
+    assert parsed["weaknesses"] == "Small sample."
+    assert parsed["recommendation"] == "Minor Revision"
+
+
+def test_parse_bold_sentence_is_not_a_header():
+    """A bold-led sentence inside a section must not start a new section (issue #9)."""
+    from peersight import parser
+
+    text = (
+        "## Summary\nA paper.\n## Strengths\nStrong.\n"
+        "## Weaknesses / Areas for Improvement\n**Note**: the sample is small and this sentence is long enough to not look like a header at all, really.\n"
+        "## Recommendation\nAccept"
+    )
+    parsed = parser.parse_review_text(text)
+    assert parsed is not None
+    assert "sample is small" in parsed["weaknesses"]

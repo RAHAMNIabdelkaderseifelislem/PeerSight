@@ -9,14 +9,40 @@ logger = logging.getLogger(__name__)
 # --- Helper Functions for Parsing ---
 
 
+# A header line is either a markdown heading ("## Summary", "### Summary") or a
+# short bold-only line ("**Summary**"). Leading indentation is tolerated.
+_HEADER_LINE_PATTERN = (
+    r"^[ \t]*(#{1,6}[ \t]+[^\n]{1,100}?|\*\*[^\n*]{1,100}\*\*:?)[ \t]*$"
+)
+_HEADER_LINE_RE = re.compile(_HEADER_LINE_PATTERN)
+
+
+def _canonical_header(header_line: str) -> Optional[str]:
+    """
+    Maps a header line to one of the known section headers, ignoring case,
+    markdown markers, trailing colons, and the 'Weaknesses' short form of
+    'Weaknesses / Areas for Improvement'. Returns None for unknown headers.
+    """
+    text = header_line.strip().strip("*").strip()
+    text = re.sub(r"^#+\s*", "", text).strip().rstrip(":").strip().lower()
+    for header in [
+        prompts.REVIEW_SECTION_SUMMARY,
+        prompts.REVIEW_SECTION_STRENGTHS,
+        prompts.REVIEW_SECTION_WEAKNESSES,
+        prompts.REVIEW_SECTION_RECOMMENDATION,
+    ]:
+        full = header.lstrip("#").strip().lower()
+        short = full.split("/")[0].strip()
+        if text in (full, short):
+            return header
+    return None
+
+
 def _split_text_by_any_header(review_text: str) -> Optional[List[str]]:
-    """Splits the review text by any '## Header' pattern."""
-    any_header_pattern = r"^\s*(##\s+.*)"  # Capture the full header line
+    """Splits the review text by any header line (see _HEADER_LINE_PATTERN)."""
     try:
-        # Split the text by *any* header
-        # Parts will be ['', '## Header1', 'Content1', '## Header2', 'Content2', ...]
-        # Or ['Content0', '## Header1', 'Content1', ...]
-        parts = re.split(any_header_pattern, review_text, flags=re.MULTILINE)
+        # Parts alternate: [pre-text, header, content, header, content, ...]
+        parts = re.split(_HEADER_LINE_PATTERN, review_text, flags=re.MULTILINE)
         logger.debug(f"Regex split (any header) produced {len(parts)} parts.")
         return parts
     except Exception as e:
@@ -45,18 +71,17 @@ def _extract_content_for_known_headers(
     for i in range(start_index, len(parts)):
         part = parts[i]
         part_stripped = part.strip()
-        # Check if it looks like a header (starts with ##)
-        is_header_line = part_stripped.startswith("## ")
-        header_text = part_stripped if is_header_line else None
+        is_header_line = _HEADER_LINE_RE.fullmatch(part_stripped) is not None
+        canonical = _canonical_header(part_stripped) if is_header_line else None
 
-        if is_header_line and header_text in known_headers_set:
-            current_known_header_key = _header_to_key(header_text)
+        if is_header_line and canonical in known_headers_set:
+            current_known_header_key = _header_to_key(canonical)
             logger.debug(
-                f"Switched context to known header: '{header_text}' (key: {current_known_header_key})"
+                f"Switched context to known header: '{canonical}' (key: {current_known_header_key})"
             )
         elif is_header_line:
             logger.warning(
-                f"Ignoring unexpected header and its content: '{header_text}'"
+                f"Ignoring unexpected header and its content: '{part_stripped}'"
             )
             current_known_header_key = None  # Ignore content until next known header
         elif current_known_header_key is not None and part_stripped:
