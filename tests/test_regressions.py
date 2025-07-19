@@ -74,3 +74,39 @@ def test_parse_bold_sentence_is_not_a_header():
     parsed = parser.parse_review_text(text)
     assert parsed is not None
     assert "sample is small" in parsed["weaknesses"]
+
+
+def test_think_block_inside_summary_is_removed():
+    """Reasoning placed inside a section must not become review text (issue #5)."""
+    from peersight import utils
+
+    raw = (
+        "## Summary\n<think>The user wants a review. Let me plan.</think>\n"
+        "A solid paper.\n## Strengths\nClear.\n## Weaknesses / Areas for Improvement\nSmall.\n"
+        "## Recommendation\nAccept\n"
+    )
+    cleaned = utils.clean_llm_output(raw)
+    assert "<think>" not in cleaned
+    assert "Let me plan" not in cleaned
+    assert "A solid paper." in cleaned
+
+
+def test_unclosed_think_block_does_not_eat_review():
+    """An unclosed <think> is dropped only up to the Summary heading (issue #5)."""
+    from peersight import utils
+
+    raw = "<think>planning forever\n## Summary\nGood.\n## Strengths\nS\n## Weaknesses / Areas for Improvement\nW\n## Recommendation\nAccept"
+    cleaned = utils.clean_llm_output(raw)
+    assert cleaned.startswith("## Summary")
+    assert "planning forever" not in cleaned
+
+
+def test_specialty_output_strips_think_blocks():
+    """Specialty output must not keep reasoning text (issue #14)."""
+    from peersight import agent
+
+    cleaned = agent.EditorAgent()._clean_specialty_response(
+        "<think>hmm, is this ML?</think>computer science - machine learning"
+    )
+    assert "hmm" not in cleaned.lower()
+    assert "Machine Learning" in cleaned

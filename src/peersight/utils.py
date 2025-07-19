@@ -157,12 +157,38 @@ def write_text_file(file_path: str, content: str, encoding: str = None) -> bool:
 
 
 # --- LLM Output Cleaning ---
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
+# An opening <think> with no closing tag: drop it up to the review start (or EOF).
+_THINK_UNCLOSED_RE = re.compile(
+    r"<think>.*?(?=^\s*## Summary|\Z)", re.IGNORECASE | re.DOTALL | re.MULTILINE
+)
+# A stray closing tag with no opener: drop everything before it.
+_THINK_ORPHAN_CLOSE_RE = re.compile(r"\A.*?</think>", re.IGNORECASE | re.DOTALL)
+
+
+def strip_think_blocks(text: Optional[str]) -> Optional[str]:
+    """Removes model reasoning wrapped in <think>...</think> from LLM output."""
+    if not text:
+        return text
+    text = _THINK_BLOCK_RE.sub("", text)
+    text = _THINK_UNCLOSED_RE.sub("", text)
+    text = _THINK_ORPHAN_CLOSE_RE.sub("", text)
+    return text
+
+
 def clean_llm_output(raw_output: str) -> str:
     """
     Cleans the raw LLM output to extract the structured review.
     Finds start (## Summary), finds recommendation header, then finds
     the next boundary (e.g., ## header, <think>, etc.) to mark the end.
     """
+    # A <think> block after the recommendation ends the review (text after it is
+    # post-review chatter). Earlier <think> blocks are simply removed below.
+    rec_index = raw_output.find(prompts.REVIEW_SECTION_RECOMMENDATION)
+    think_match = re.search(r"<think>", raw_output, re.IGNORECASE)
+    if rec_index != -1 and think_match and think_match.start() > rec_index:
+        raw_output = raw_output[: think_match.start()]
+    raw_output = strip_think_blocks(raw_output) or ""
     logger.debug(f"Raw LLM output received for cleaning:\n---\n{raw_output}\n---")
 
     start_marker = prompts.REVIEW_SECTION_SUMMARY

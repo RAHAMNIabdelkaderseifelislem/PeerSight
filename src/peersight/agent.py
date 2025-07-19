@@ -3,6 +3,7 @@ import re  # For more advanced cleaning if needed
 from typing import Optional
 
 from . import llm_client, prompts
+from .utils import strip_think_blocks
 
 logger = logging.getLogger(__name__)
 
@@ -24,8 +25,8 @@ class EditorAgent:
 
     def _clean_specialty_response(self, raw_response: str) -> str:
         """Cleans the LLM's raw response for the specialty."""
-        # Remove leading/trailing whitespace
-        cleaned = raw_response.strip()
+        # Drop model reasoning (<think> blocks) before anything else
+        cleaned = (strip_think_blocks(raw_response) or "").strip()
 
         # Remove potential leading/trailing quotes (single or double)
         if (cleaned.startswith('"') and cleaned.endswith('"')) or (
