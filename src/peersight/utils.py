@@ -215,20 +215,19 @@ def clean_llm_output(raw_output: str) -> str:
     # Define markers that indicate the END of the review content
     next_section_marker = r"^\s*## "
     # Add more general conversational markers observed
+    # Only explicit reasoning leaks end the review. Generic prose such as
+    # "Okay, so ...", "Note: ...", "step-by-step" or "please note that" is valid
+    # review content and must NOT truncate it (issue #16).
     meta_commentary_markers = [
         r"<\/?think>",
         r"alright, let me",
         r"okay, so I need",
         r"okay, so I\'ve got",
-        r"^\s*Okay, so",  # Added this general pattern (start of line, optional space)
         r"here\'s my thought process",
-        r"\bstep-by-step\b",
         r"thinking process:",
         r"internal thoughts:",
         r"my reasoning:",
-        r"please note that",
         r"--- END REVIEW ---",
-        r"^\s*Note:",
     ]
     search_start_pos = recommendation_start_index_rel + len(recommendation_marker)
     # Combine patterns. Search starts AFTER the recommendation header text ends.
@@ -237,9 +236,25 @@ def clean_llm_output(raw_output: str) -> str:
         re.IGNORECASE | re.MULTILINE,
     )
 
-    match = end_pattern.search(review_potential, pos=search_start_pos)
+    # The prompt requires the review to end right after the recommendation value,
+    # so the line holding a valid recommendation ends the review.
+    option_pattern = re.compile(
+        r"^[ \t]*(?:"
+        + "|".join(re.escape(o) for o in prompts.REVIEW_RECOMMENDATION_OPTIONS)
+        + r")\b[^\n]*",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    option_match = option_pattern.search(review_potential, pos=search_start_pos)
+    match = (
+        None
+        if option_match
+        else end_pattern.search(review_potential, pos=search_start_pos)
+    )
     end_index = len(review_potential)  # Default to end of string
-    if match:
+    if option_match:
+        end_index = option_match.end()
+        logger.debug("Review ends at the recommendation value line.")
+    elif match:
         end_index = match.start()
         logger.info(
             f"Found end boundary '{match.group(0).strip()}' after recommendation at index {end_index} relative to start marker. Truncating."
@@ -283,18 +298,14 @@ def _clean_with_regex_fallback(raw_output: str) -> str:
         r"okay, so I need",
         r"okay, so I\'ve got",
         r"here\'s my thought process",
-        r"\bstep-by-step\b",
         r"thinking process:",
         r"internal thoughts:",
         r"my reasoning:",
-        r"please note that",
         r"--- END REVIEW ---",
         r"^\s*## "
         + re.escape(
             prompts.REVIEW_SECTION_SUMMARY.strip("# ")
         ),  # Match repeated Summary
-        r"^\s*Note:",
-        r"^\s*Summary:",
     ]
     end_pattern = re.compile(
         r"(" + "|".join(end_markers) + r")", re.IGNORECASE | re.MULTILINE

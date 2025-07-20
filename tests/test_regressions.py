@@ -110,3 +110,31 @@ def test_specialty_output_strips_think_blocks():
     )
     assert "hmm" not in cleaned.lower()
     assert "Machine Learning" in cleaned
+
+
+def test_valid_review_lines_are_not_truncated():
+    """Prose starting with 'Okay, so', 'Note:' or 'step-by-step' is kept (issue #16)."""
+    from peersight import utils
+
+    raw = (
+        "## Summary\nOkay, so the paper tackles a real problem.\n"
+        "## Strengths\nThe step-by-step derivation is clear.\n"
+        "## Weaknesses / Areas for Improvement\nNote: the baseline is weak.\n"
+        "Okay, so the key issue is the baseline.\n"
+        "## Recommendation\nMajor Revision\n"
+    )
+    cleaned = utils.clean_llm_output(raw)
+    assert "Okay, so the paper tackles" in cleaned
+    assert "step-by-step derivation" in cleaned
+    assert "Note: the baseline is weak." in cleaned
+    assert "Okay, so the key issue" in cleaned
+    assert cleaned.endswith("Major Revision")
+
+
+def test_fallback_clean_keeps_note_lines():
+    """The no-recommendation fallback must not cut at 'Note:' lines (issue #16)."""
+    from peersight import utils
+
+    raw = "## Summary\nGood.\n## Strengths\nS.\nNote: weakness detail kept here.\n"
+    cleaned = utils.clean_llm_output(raw)
+    assert "Note: weakness detail kept here." in cleaned
