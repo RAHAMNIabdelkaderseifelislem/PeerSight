@@ -29,7 +29,7 @@ if DOTENV_PATH:
     load_dotenv(dotenv_path=DOTENV_PATH)
 
 # --- Ollama Configuration ---
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "deepseek-8b:latest")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3:latest")
 OLLAMA_API_URL = os.getenv("OLLAMA_API_URL", "http://localhost:11434/api/generate")
 OLLAMA_TEMPERATURE = float(os.getenv("OLLAMA_TEMPERATURE", 0.7))
 # Add top_k and top_p defaults (Ollama defaults are often high/disabled)

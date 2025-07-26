@@ -138,3 +138,14 @@ def test_fallback_clean_keeps_note_lines():
     raw = "## Summary\nGood.\n## Strengths\nS.\nNote: weakness detail kept here.\n"
     cleaned = utils.clean_llm_output(raw)
     assert "Note: weakness detail kept here." in cleaned
+
+
+def test_default_model_matches_documented_tag(monkeypatch):
+    """The built-in default model must match the README/.env example (issue #10)."""
+    import importlib
+
+    from peersight import config
+
+    monkeypatch.delenv("OLLAMA_MODEL", raising=False)
+    importlib.reload(config)
+    assert config.OLLAMA_MODEL == "llama3:latest"
