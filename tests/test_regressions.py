@@ -149,3 +149,19 @@ def test_default_model_matches_documented_tag(monkeypatch):
     monkeypatch.delenv("OLLAMA_MODEL", raising=False)
     importlib.reload(config)
     assert config.OLLAMA_MODEL == "llama3:latest"
+
+
+def test_bad_numeric_env_value_does_not_crash(monkeypatch):
+    """A non-numeric OLLAMA_TEMPERATURE falls back to the default (issue #20)."""
+    import importlib
+
+    from peersight import config
+
+    monkeypatch.setenv("OLLAMA_TEMPERATURE", "notanumber")
+    monkeypatch.setenv("OLLAMA_TOP_K", "many")
+    importlib.reload(config)
+    assert config.OLLAMA_TEMPERATURE == 0.7
+    assert config.OLLAMA_TOP_K == -1
+    monkeypatch.delenv("OLLAMA_TEMPERATURE")
+    monkeypatch.delenv("OLLAMA_TOP_K")
+    importlib.reload(config)

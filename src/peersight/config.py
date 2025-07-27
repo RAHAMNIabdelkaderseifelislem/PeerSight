@@ -1,7 +1,28 @@
+import logging
 import os
-from typing import Optional
+from typing import Optional, Type, TypeVar
 
 from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
+_T = TypeVar("_T", int, float)
+
+
+def _env_number(name: str, default: _T, cast: Type[_T]) -> _T:
+    """
+    Reads a numeric environment variable. A malformed value logs a warning and
+    falls back to the default instead of crashing the CLI at import time.
+    """
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        return cast(raw)
+    except ValueError:
+        logger.warning(
+            f"Ignoring invalid {name}={raw!r} (expected {cast.__name__}); using {default}."
+        )
+        return default
 
 
 def _find_dotenv() -> Optional[str]:
@@ -31,16 +52,16 @@ if DOTENV_PATH:
 # --- Ollama Configuration ---
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3:latest")
 OLLAMA_API_URL = os.getenv("OLLAMA_API_URL", "http://localhost:11434/api/generate")
-OLLAMA_TEMPERATURE = float(os.getenv("OLLAMA_TEMPERATURE", 0.7))
+OLLAMA_TEMPERATURE = _env_number("OLLAMA_TEMPERATURE", 0.7, float)
 # Add top_k and top_p defaults (Ollama defaults are often high/disabled)
 # Use -1 or similar convention to indicate 'not set' / use Ollama's internal default
 # Note: Ollama API expects integers for top_k, floats for top_p
-OLLAMA_TOP_K = int(os.getenv("OLLAMA_TOP_K", -1))  # -1 indicates not set by us
-OLLAMA_TOP_P = float(os.getenv("OLLAMA_TOP_P", -1.0))  # -1.0 indicates not set by us
+OLLAMA_TOP_K = _env_number("OLLAMA_TOP_K", -1, int)  # -1 indicates not set by us
+OLLAMA_TOP_P = _env_number("OLLAMA_TOP_P", -1.0, float)  # -1.0 indicates not set by us
 
 
 # --- Application Settings ---
 DEFAULT_ENCODING = "utf-8"
-MAX_PAPER_LENGTH_WARN_THRESHOLD = int(
-    os.getenv("MAX_PAPER_LENGTH_WARN_THRESHOLD", 15000)
+MAX_PAPER_LENGTH_WARN_THRESHOLD = _env_number(
+    "MAX_PAPER_LENGTH_WARN_THRESHOLD", 15000, int
 )
