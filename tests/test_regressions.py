@@ -165,3 +165,33 @@ def test_bad_numeric_env_value_does_not_crash(monkeypatch):
     monkeypatch.delenv("OLLAMA_TEMPERATURE")
     monkeypatch.delenv("OLLAMA_TOP_K")
     importlib.reload(config)
+
+
+def test_http_error_reports_status_code(mocker, caplog):
+    """HTTP status codes must be surfaced, not swallowed (issue #11)."""
+    import logging
+
+    import requests
+
+    from peersight import llm_client
+
+    response = mocker.Mock(status_code=404, text="model not found")
+    mock_post = mocker.patch("peersight.llm_client.requests.post")
+    mock_post.return_value.raise_for_status.side_effect = requests.exceptions.HTTPError(
+        "404 Client Error", response=response
+    )
+    with caplog.at_level(logging.ERROR):
+        assert llm_client.query_ollama("hello", model="missing:latest") is None
+    assert "404" in caplog.text
+    assert "ollama pull" in caplog.text
+
+
+def test_timeout_is_configurable(mocker, monkeypatch):
+    """The request timeout comes from config, not a hard-coded 120s (issue #12)."""
+    from peersight import config, llm_client
+
+    monkeypatch.setattr(config, "OLLAMA_TIMEOUT", 77)
+    mock_post = mocker.patch("peersight.llm_client.requests.post")
+    mock_post.return_value.json.return_value = {"response": "ok"}
+    assert llm_client.query_ollama("hello") == "ok"
+    assert mock_post.call_args.kwargs["timeout"] == 77

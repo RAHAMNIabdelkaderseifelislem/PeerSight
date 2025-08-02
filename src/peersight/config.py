@@ -58,6 +58,8 @@ OLLAMA_TEMPERATURE = _env_number("OLLAMA_TEMPERATURE", 0.7, float)
 # Note: Ollama API expects integers for top_k, floats for top_p
 OLLAMA_TOP_K = _env_number("OLLAMA_TOP_K", -1, int)  # -1 indicates not set by us
 OLLAMA_TOP_P = _env_number("OLLAMA_TOP_P", -1.0, float)  # -1.0 indicates not set by us
+# Seconds to wait for one Ollama response (long papers on slow hardware need more)
+OLLAMA_TIMEOUT = _env_number("OLLAMA_TIMEOUT", 120, int)
 
 
 # --- Application Settings ---

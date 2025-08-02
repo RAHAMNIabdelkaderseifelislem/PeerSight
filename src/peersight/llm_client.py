@@ -8,6 +8,13 @@ from . import config
 
 logger = logging.getLogger(__name__)
 
+# Actionable hints for common Ollama HTTP errors
+_HTTP_ERROR_HINTS = {
+    404: "The model may not be pulled; run `ollama pull <model>`. ",
+    500: "The Ollama server failed while generating; check its logs. ",
+    503: "The Ollama server is busy or overloaded; retry later. ",
+}
+
 
 # Modify function signature and payload logic
 def query_ollama(
@@ -17,6 +24,7 @@ def query_ollama(
     temperature: Optional[float] = None,
     top_k: Optional[int] = None,  # Add top_k
     top_p: Optional[float] = None,  # Add top_p
+    timeout: Optional[int] = None,  # Seconds; defaults to config.OLLAMA_TIMEOUT
 ) -> Optional[str]:
     """
     Sends a prompt to the configured Ollama API endpoint. Includes options.
@@ -40,6 +48,7 @@ def query_ollama(
     )
     resolved_top_k = top_k if top_k is not None else config.OLLAMA_TOP_K
     resolved_top_p = top_p if top_p is not None else config.OLLAMA_TOP_P
+    resolved_timeout = timeout if timeout is not None else config.OLLAMA_TIMEOUT
 
     logger.info(f"Querying Ollama model '{resolved_model}' at {resolved_api_url}...")
     # Log effective parameters being sent (or default if not sent)
@@ -80,7 +89,7 @@ def query_ollama(
             resolved_api_url,
             headers={"Content-Type": "application/json"},
             data=json.dumps(payload),
-            timeout=120,
+            timeout=resolved_timeout,
         )
         # ... (error handling and response processing) ...
         response.raise_for_status()
@@ -101,12 +110,20 @@ def query_ollama(
         )
         return None
     except requests.exceptions.Timeout as e:
-        logger.error(f"Timeout Error: Request to Ollama timed out. Details: {e}")
+        logger.error(
+            f"Timeout Error: no response from Ollama within {resolved_timeout}s "
+            f"(raise OLLAMA_TIMEOUT to wait longer). Details: {e}"
+        )
+        return None
+    except requests.exceptions.HTTPError as e:
+        status = e.response.status_code if e.response is not None else "unknown"
+        hint = _HTTP_ERROR_HINTS.get(status, "")
+        logger.error(
+            f"HTTP Error {status} from Ollama at {resolved_api_url}. {hint}Details: {e}"
+        )
         return None
     except requests.exceptions.RequestException as e:
-        logger.error(
-            f"Request Error: Status Code: {e.response.status_code if e.response else 'N/A'}. Details: {e}"
-        )
+        logger.error(f"Request Error contacting Ollama. Details: {e}")
         return None
     except json.JSONDecodeError as e:
         logger.error(
