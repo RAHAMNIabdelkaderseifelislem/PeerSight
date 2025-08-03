@@ -17,12 +17,7 @@ except ImportError:
     PYPDF_AVAILABLE = False
     PdfReader = None  # Placeholder
 
-# Adjust logging level as needed for debugging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+# Logging is configured by the CLI (main.setup_logging), not on import.
 logger = logging.getLogger(__name__)
 
 

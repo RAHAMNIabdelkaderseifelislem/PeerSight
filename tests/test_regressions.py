@@ -195,3 +195,18 @@ def test_timeout_is_configurable(mocker, monkeypatch):
     mock_post.return_value.json.return_value = {"response": "ok"}
     assert llm_client.query_ollama("hello") == "ok"
     assert mock_post.call_args.kwargs["timeout"] == 77
+
+
+def test_default_verbosity_is_quiet():
+    """Default CLI output shows warnings only; -v adds info (issue #19)."""
+    import logging
+
+    from peersight import main
+
+    main.set_logging_level(0)
+    assert logging.getLogger().getEffectiveLevel() == logging.WARNING
+    main.set_logging_level(1)
+    assert logging.getLogger().getEffectiveLevel() == logging.INFO
+    main.set_logging_level(2)
+    assert logging.getLogger().getEffectiveLevel() == logging.DEBUG
+    main.set_logging_level(0)

@@ -15,7 +15,7 @@ from . import __version__, config, core, prompts, utils
 logger = logging.getLogger(__name__)
 
 
-def setup_logging(level=logging.INFO):
+def setup_logging(level=logging.WARNING):
     """Configures root logger."""
     root_logger = logging.getLogger()
     if root_logger.hasHandlers():
@@ -98,7 +98,7 @@ def setup_arg_parser():
         "--verbose",
         action="count",
         default=0,
-        help="Increase output verbosity (-v for DEBUG, default is INFO)",
+        help="Increase output verbosity (-v for progress, -vv for debug; default shows warnings only)",
     )
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
@@ -107,10 +107,13 @@ def setup_arg_parser():
 
 
 def set_logging_level(verbosity_level):
-    if verbosity_level >= 1:
+    # Default: warnings and errors only. -v shows progress, -vv shows debug detail.
+    if verbosity_level >= 2:
         level = logging.DEBUG
-    else:
+    elif verbosity_level == 1:
         level = logging.INFO
+    else:
+        level = logging.WARNING
     current_level_name = logging.getLevelName(logging.getLogger().getEffectiveLevel())
     new_level_name = logging.getLevelName(level)
     if current_level_name != new_level_name:
