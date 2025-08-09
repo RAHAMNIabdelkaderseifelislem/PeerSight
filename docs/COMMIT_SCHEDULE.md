@@ -76,4 +76,4 @@ Versions from v1.0 onward use real time and are never backdated.
 | Tag | Commit | Tag timestamp (committer date of commit) | Status |
 |---|---|---|---|
 | v0.1.2 | `e271bab` | 2025-06-29T22:40:00+01:00 | tagged; PR #23 open |
-| v0.2.0 | last commit on `release/v0.2` | 2025-08-09T20:15:00+01:00 | tagged; PR #24 open (stacked on release/v0.1.2) |
+| v0.2.0 | `3c51e6a` | 2025-08-09T21:05:00+01:00 | tagged; PR #24 open (stacked on release/v0.1.2) |
