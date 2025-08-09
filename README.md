@@ -1,6 +1,6 @@
 # PeerSight - AI Academic Paper Reviewer
 
-**Version:** 0.1.2
+**Version:** 0.2.0
 
 PeerSight is an AI-powered command-line tool designed to automate and enhance the academic paper review process. It acts like a virtual journal reviewer, leveraging local Large Language Models (LLMs) via Ollama to provide structured peer reviews of research papers supplied as plain text files.
 
@@ -35,6 +35,7 @@ PeerSight uses a `.env` file in the project root directory for base configuratio
 # Specify the Ollama model to use by default
 # Make sure Ollama is serving this model!
 OLLAMA_MODEL="llama3:latest" # Or deepseek-coder:latest, mistral:latest, etc.
+OLLAMA_TIMEOUT=120 # Seconds to wait for one response (raise for long papers)
 
 # --- OPTIONAL ---
 # Override the default Ollama API endpoint if needed
