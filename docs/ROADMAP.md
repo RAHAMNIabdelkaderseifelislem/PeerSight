@@ -105,6 +105,10 @@ through early December 2026.
 ---
 
 ## Docs site
-A Docusaurus site lives in `website/` (install, quickstart, providers, venues,
-CLI, API, privacy, changelog). It is deployed to Vercel on every version and
-the live URL is recorded in each release/PR.
+The Docusaurus site lives in `website/` (install, quickstart, providers, venues,
+CLI, API, privacy, changelog). Decision: the public docs are released on Vercel
+with **v1.0**. Until then, `website/` is kept up to date in the repo for each
+version, but it is not promoted to a public URL.
+
+A protected preview deployment of the v0.2 site exists on the Vercel project
+`peersight-docs`. It is behind Deployment Protection and is not the release.
