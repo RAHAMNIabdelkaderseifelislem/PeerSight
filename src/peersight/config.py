@@ -60,6 +60,9 @@ OLLAMA_TOP_K = _env_number("OLLAMA_TOP_K", -1, int)  # -1 indicates not set by u
 OLLAMA_TOP_P = _env_number("OLLAMA_TOP_P", -1.0, float)  # -1.0 indicates not set by us
 # Seconds to wait for one Ollama response (long papers on slow hardware need more)
 OLLAMA_TIMEOUT = _env_number("OLLAMA_TIMEOUT", 120, int)
+# Context window (tokens) assumed for the model; sets num_ctx and the paper budget
+MODEL_CONTEXT_TOKENS = _env_number("PEERSIGHT_CONTEXT_TOKENS", 8192, int)
+OLLAMA_NUM_CTX = _env_number("OLLAMA_NUM_CTX", MODEL_CONTEXT_TOKENS, int)
 
 
 # --- Application Settings ---

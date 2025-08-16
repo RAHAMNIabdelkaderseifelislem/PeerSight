@@ -25,6 +25,9 @@ def query_ollama(
     top_k: Optional[int] = None,  # Add top_k
     top_p: Optional[float] = None,  # Add top_p
     timeout: Optional[int] = None,  # Seconds; defaults to config.OLLAMA_TIMEOUT
+    num_ctx: Optional[
+        int
+    ] = None,  # Context window in tokens; defaults to config.OLLAMA_NUM_CTX
 ) -> Optional[str]:
     """
     Sends a prompt to the configured Ollama API endpoint. Includes options.
@@ -49,6 +52,7 @@ def query_ollama(
     resolved_top_k = top_k if top_k is not None else config.OLLAMA_TOP_K
     resolved_top_p = top_p if top_p is not None else config.OLLAMA_TOP_P
     resolved_timeout = timeout if timeout is not None else config.OLLAMA_TIMEOUT
+    resolved_num_ctx = num_ctx if num_ctx is not None else config.OLLAMA_NUM_CTX
 
     logger.info(f"Querying Ollama model '{resolved_model}' at {resolved_api_url}...")
     # Log effective parameters being sent (or default if not sent)
@@ -71,6 +75,8 @@ def query_ollama(
         "options": {},  # Initialize options dictionary
     }
 
+    # Always send the context window so long prompts are not silently truncated (issue #2)
+    payload["options"]["num_ctx"] = resolved_num_ctx
     # Add valid options to the payload's options dict
     if "temperature" in options_log:
         payload["options"]["temperature"] = options_log["temperature"]
@@ -78,10 +84,6 @@ def query_ollama(
         payload["options"]["top_k"] = options_log["top_k"]
     if "top_p" in options_log:
         payload["options"]["top_p"] = options_log["top_p"]
-
-    # Remove options key entirely if empty, Ollama might prefer this
-    if not payload["options"]:
-        del payload["options"]
 
     # --- Make API Request ---
     try:
