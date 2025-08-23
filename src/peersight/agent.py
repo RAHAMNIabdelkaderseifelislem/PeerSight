@@ -175,3 +175,17 @@ class ReviewerAgent:
 
         # Raw response is returned; cleaning is handled by the core logic for now
         return raw_response
+
+    def summarize_section(
+        self, section_text: str, index: int, total: int
+    ) -> Optional[str]:
+        """Condenses one section of a long paper into factual notes (no evaluation)."""
+        prompt_text = prompts.format_chunk_notes_prompt(section_text, index, total)
+        logger.info(f"Condensing section {index} of {total} for long-paper review...")
+        notes = llm_client.query_ollama(
+            prompt=prompt_text,
+            model=self.model,
+            api_url=self.api_url,
+            temperature=0.3,
+        )
+        return notes.strip() if notes else None
