@@ -2,7 +2,7 @@ import logging
 import re  # For more advanced cleaning if needed
 from typing import Optional
 
-from . import llm_client, prompts
+from . import prompts, providers
 from .utils import strip_think_blocks
 
 logger = logging.getLogger(__name__)
@@ -18,10 +18,12 @@ class EditorAgent:
         model: Optional[str] = None,
         api_url: Optional[str] = None,
         temperature: Optional[float] = None,
+        provider: Optional[str] = None,
     ):
         self.model = model
         self.api_url = api_url
         self.temperature = temperature
+        self.provider = provider
 
     def _clean_specialty_response(self, raw_response: str) -> str:
         """Cleans the LLM's raw response for the specialty."""
@@ -90,10 +92,11 @@ class EditorAgent:
         logger.info("Determining paper specialty using LLM...")
         logger.debug(f"Specialty determination prompt: {prompt_text[:500]}...")
 
-        raw_response = llm_client.query_ollama(
+        raw_response = providers.generate(
             prompt=prompt_text,
             model=self.model,
             api_url=self.api_url,
+            provider=self.provider,
             temperature=self.temperature if self.temperature is not None else 0.3,
         )
 
@@ -128,12 +131,14 @@ class ReviewerAgent:
         temperature: Optional[float] = None,
         top_k: Optional[int] = None,
         top_p: Optional[float] = None,
+        provider: Optional[str] = None,
     ):
         self.model = model
         self.api_url = api_url
         self.temperature = temperature
         self.top_k = top_k
         self.top_p = top_p
+        self.provider = provider
 
     def generate_review(
         self, paper_content: str, paper_specialty: str
@@ -160,10 +165,11 @@ class ReviewerAgent:
         logger.info(f"Generating review for paper in specialty: {paper_specialty}...")
         logger.debug(f"Strict review prompt (first 500 chars): {prompt_text[:500]}...")
 
-        raw_response = llm_client.query_ollama(
+        raw_response = providers.generate(
             prompt=prompt_text,
             model=self.model,
             api_url=self.api_url,
+            provider=self.provider,
             temperature=self.temperature,  # Use instance temperature
             top_k=self.top_k,
             top_p=self.top_p,
@@ -182,10 +188,11 @@ class ReviewerAgent:
         """Condenses one section of a long paper into factual notes (no evaluation)."""
         prompt_text = prompts.format_chunk_notes_prompt(section_text, index, total)
         logger.info(f"Condensing section {index} of {total} for long-paper review...")
-        notes = llm_client.query_ollama(
+        notes = providers.generate(
             prompt=prompt_text,
             model=self.model,
             api_url=self.api_url,
+            provider=self.provider,
             temperature=0.3,
         )
         return notes.strip() if notes else None

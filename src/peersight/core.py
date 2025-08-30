@@ -63,6 +63,7 @@ def generate_review(
     perform_web_search: bool = False,  # New flag, default to False
     search_engine: str = "google_scholar",  # Default search engine
     check_references: bool = False,  # New flag
+    provider_override: Optional[str] = None,  # "ollama" (default) or "openai"
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -150,7 +151,10 @@ def generate_review(
 
     editor_llm_temp = 0.3  # Low temp for classification
     editor_agent = agent.EditorAgent(
-        model=model_override, api_url=api_url_override, temperature=editor_llm_temp
+        model=model_override,
+        api_url=api_url_override,
+        temperature=editor_llm_temp,
+        provider=provider_override,
     )
     determined_specialty = editor_agent.determine_paper_specialty(
         paper_abstract_for_specialty
@@ -170,6 +174,7 @@ def generate_review(
         temperature=temperature_override,  # Use main temp CLI/config override
         top_k=top_k_override,
         top_p=top_p_override,
+        provider=provider_override,
     )
     # Long papers are condensed section by section so they fit the context window (issue #3)
     max_chars = budget.paper_char_budget(config.MODEL_CONTEXT_TOKENS)
