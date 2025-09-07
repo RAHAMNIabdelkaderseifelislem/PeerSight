@@ -74,6 +74,15 @@ OPENAI_BASE_URL = os.getenv(
 ).rstrip("/")
 # API key: read from the environment only; never written to logs or files
 API_KEY = os.getenv("PEERSIGHT_API_KEY") or os.getenv("OPENAI_API_KEY") or None
+# Anthropic (cloud): key from ANTHROPIC_API_KEY (or PEERSIGHT_API_KEY)
+ANTHROPIC_API_KEY = (
+    os.getenv("ANTHROPIC_API_KEY") or os.getenv("PEERSIGHT_API_KEY") or None
+)
+ANTHROPIC_BASE_URL = os.getenv(
+    "PEERSIGHT_ANTHROPIC_BASE_URL", "https://api.anthropic.com/v1"
+).rstrip("/")
+# Anthropic requires max_tokens for every request
+PEERSIGHT_MAX_TOKENS = _env_number("PEERSIGHT_MAX_TOKENS", 4096, int)
 
 
 # --- Application Settings ---

@@ -84,3 +84,47 @@ def test_generate_uses_ollama_by_default(mocker):
 def test_non_ollama_provider_needs_a_model(monkeypatch):
     monkeypatch.setattr(config, "PEERSIGHT_MODEL", None)
     assert providers.generate("hi", provider="openai", api_url=None, model=None) is None
+
+
+def test_anthropic_provider_sends_expected_request(mocker):
+    response = mocker.Mock(status_code=200)
+    response.json.return_value = {
+        "content": [{"type": "text", "text": "Anthropic review"}],
+    }
+    mock_post = mocker.patch("peersight.providers.requests.post", return_value=response)
+    provider = providers.AnthropicProvider(
+        base_url="https://api.example.test/v1", api_key="ant-key"
+    )
+    text = provider.generate("hello", model="claude-test", temperature=0.1, top_p=0.9)
+
+    assert text == "Anthropic review"
+    assert mock_post.call_args.args[0] == "https://api.example.test/v1/messages"
+    headers = mock_post.call_args.kwargs["headers"]
+    assert headers["x-api-key"] == "ant-key"
+    assert headers["anthropic-version"] == providers.AnthropicProvider.API_VERSION
+    body = json.loads(mock_post.call_args.kwargs["data"])
+    assert body["model"] == "claude-test"
+    assert body["max_tokens"] == config.PEERSIGHT_MAX_TOKENS
+    assert body["temperature"] == 0.1
+    assert "top_p" not in body
+
+
+def test_anthropic_provider_requires_key():
+    with pytest.raises(providers.ProviderError, match="ANTHROPIC_API_KEY"):
+        providers.AnthropicProvider(base_url="https://x", api_key="").generate(
+            "hi", model="m"
+        )
+
+
+def test_anthropic_provider_rejects_empty_text(mocker):
+    response = mocker.Mock(status_code=200)
+    response.json.return_value = {"content": [{"type": "tool_use"}]}
+    mocker.patch("peersight.providers.requests.post", return_value=response)
+    with pytest.raises(providers.ProviderError, match="no text"):
+        providers.AnthropicProvider(base_url="https://x", api_key="k").generate(
+            "hi", model="m"
+        )
+
+
+def test_anthropic_is_registered():
+    assert "anthropic" in providers.PROVIDERS
