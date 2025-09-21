@@ -3,6 +3,24 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2025-09-21
+
+### Added
+- Provider layer. Choose with `--provider` or `PEERSIGHT_PROVIDER`:
+  - `ollama` (default, local)
+  - `openai`: any OpenAI-compatible `/chat/completions` API
+  - `anthropic`: Anthropic Messages API (cloud)
+- Long-paper handling: papers that do not fit one prompt are split at paragraph
+  boundaries, each section is condensed into notes, and the review is written from
+  the opening section plus the notes.
+- `PEERSIGHT_CONTEXT_TOKENS` and `OLLAMA_NUM_CTX` (default 8192). The context window is now sent to Ollama.
+- `PEERSIGHT_MODEL`, `PEERSIGHT_OPENAI_BASE_URL`, `ANTHROPIC_API_KEY`, `PEERSIGHT_MAX_TOKENS` settings.
+- Docs: providers, long-paper behaviour and cloud privacy notes on the docs site.
+
+### Notes
+- The cloud adapters are covered by unit tests with mocked responses. They have not been run against live accounts.
+- With a cloud provider, the paper text is sent to that provider.
+
 ## [0.2.0] - 2025-08-09
 
 ### Fixed

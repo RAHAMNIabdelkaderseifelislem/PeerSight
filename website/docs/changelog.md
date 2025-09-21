@@ -6,6 +6,12 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 0.3.0 (2025-09-21)
+
+- Added the provider layer: `ollama` (default), `openai` (OpenAI-compatible), and `anthropic`.
+- Long papers are condensed section by section, then reviewed. The context window is sent to Ollama.
+- Cloud providers receive the paper text. See [Privacy](./privacy).
+
 ## 0.2.0 (2025-08-09)
 
 - Fixed saving to bare filenames, `.env` lookup after install, invalid recommendations, heading variants, `<think>` leaks, false truncation, default model tag, and numeric config crashes.
