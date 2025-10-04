@@ -2,7 +2,7 @@ import json
 import logging
 from typing import Callable, Dict, List, Optional, Tuple, Union  # For type hints
 
-from . import agent, budget, chunking, config, parser, utils
+from . import agent, budget, chunking, config, parser, utils, venues
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +64,7 @@ def generate_review(
     search_engine: str = "google_scholar",  # Default search engine
     check_references: bool = False,  # New flag
     provider_override: Optional[str] = None,  # "ollama" (default) or "openai"
+    venue_file: Optional[str] = None,  # Path to a venue profile (v0.4)
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -176,6 +177,13 @@ def generate_review(
         top_p=top_p_override,
         provider=provider_override,
     )
+    venue_block = ""
+    if venue_file:
+        try:
+            venue_block = venues.venue_prompt_block(venues.load_venue_file(venue_file))
+        except (OSError, ValueError) as e:
+            logger.error(f"Could not load venue profile '{venue_file}': {e}")
+            return False, None
     # Long papers are condensed section by section so they fit the context window (issue #3)
     max_chars = budget.paper_char_budget(config.MODEL_CONTEXT_TOKENS)
     review_input, was_condensed = build_review_input(
@@ -188,7 +196,7 @@ def generate_review(
 
     # Call the ReviewerAgent's generate_review method
     raw_review_output = reviewer_agent.generate_review(
-        review_input, determined_specialty
+        review_input, determined_specialty, venue_block
     )
 
     if not raw_review_output:

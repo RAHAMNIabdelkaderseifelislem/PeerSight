@@ -100,6 +100,12 @@ def setup_arg_parser():
         help="Attempt to extract references and (in future) check their existence. (Experimental)",
     )
     parser.add_argument(
+        "--venue-file",
+        default=None,
+        metavar="PATH",
+        help="Path to a venue profile (Name:, Page limit:, Anonymous:, ... lines). Adds venue requirements to the review.",
+    )
+    parser.add_argument(
         "-v",
         "--verbose",
         action="count",
@@ -271,6 +277,7 @@ def run():
             search_engine=args.search_engine,  # Pass search engine
             check_references=args.check_references,  # Pass check references flag
             provider_override=args.provider,
+            venue_file=args.venue_file,
         )
 
         print("-" * 30, file=sys.stderr)

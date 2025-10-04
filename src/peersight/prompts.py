@@ -115,7 +115,9 @@ Review Output:
 """)
 
 
-def format_strict_review_prompt(paper_content: str, paper_specialty: str) -> str:
+def format_strict_review_prompt(
+    paper_content: str, paper_specialty: str, venue_block: str = ""
+) -> str:
     """Formats the strict peer review prompt template."""
     # Ensure paper_specialty has a fallback if somehow empty/None, though core.py should provide one
     specialty = (
@@ -132,7 +134,12 @@ def format_strict_review_prompt(paper_content: str, paper_specialty: str) -> str
         recommendation_options_str=", ".join(
             f'"{opt}"' for opt in REVIEW_RECOMMENDATION_OPTIONS
         ),
-        paper_content=paper_content,
+        paper_content=(
+            f"Venue requirements (from the author's target venue profile):\n{venue_block}\n\n"
+            if venue_block
+            else ""
+        )
+        + paper_content,
     )
 
 
