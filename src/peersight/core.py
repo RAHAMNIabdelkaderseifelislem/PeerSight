@@ -2,7 +2,7 @@ import json
 import logging
 from typing import Callable, Dict, List, Optional, Tuple, Union  # For type hints
 
-from . import agent, budget, chunking, config, parser, utils, venues
+from . import agent, budget, chunking, config, evidence, parser, utils, venues
 
 logger = logging.getLogger(__name__)
 
@@ -184,10 +184,13 @@ def generate_review(
         except (OSError, ValueError) as e:
             logger.error(f"Could not load venue profile '{venue_file}': {e}")
             return False, None
+    # Number paragraphs so the review can cite them as evidence (v0.4)
+    numbered_paper = evidence.number_paragraphs(paper_content)
+    paragraph_count = evidence.count_paragraphs(paper_content)
     # Long papers are condensed section by section so they fit the context window (issue #3)
     max_chars = budget.paper_char_budget(config.MODEL_CONTEXT_TOKENS)
     review_input, was_condensed = build_review_input(
-        paper_content,
+        numbered_paper,
         max_chars,
         summarize=lambda text, i, n: reviewer_agent.summarize_section(text, i, n),
     )
@@ -210,6 +213,14 @@ def generate_review(
         logger.error("Review text is empty after cleaning process.")
         return False, None
     logger.info("Cleaned LLM review response successfully.")
+
+    invalid_markers = evidence.find_invalid_markers(
+        cleaned_review_text, paragraph_count
+    )
+    if invalid_markers:
+        logger.warning(
+            f"Review cites paragraph markers that are not in the paper: {invalid_markers}"
+        )
 
     # 5. Parse Cleaned Text (remains the same)
     parsed_review = parser.parse_review_text(cleaned_review_text)

@@ -52,6 +52,7 @@ Your review should critically assess general academic merit AND suitability/cont
 3.  Each main section header (e.g., "## Summary", "## Strengths") MUST be on its own line.
 4.  Sub-criteria headers (e.g., "### Originality & Novelty") MUST also be on their own lines.
 5.  Provide comments or bullet points (`- `) under each sub-criterion. If a sub-criterion is not applicable or no specific comment, state "N/A" or "No specific comments."
+6.  When a comment concerns the paper, cite the paragraph with its marker, e.g. [¶12]. Use only markers that appear in the paper text.
 
 **REVIEW STRUCTURE & GUIDELINES:**
 
