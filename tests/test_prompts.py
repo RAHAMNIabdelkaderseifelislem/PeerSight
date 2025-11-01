@@ -19,10 +19,10 @@ def test_format_review_prompt_basic():
         test_paper_content, "General Academic"
     )
 
-    assert (
-        f"--- START PAPER ---\n{test_paper_content}\n--- END PAPER ---"
-        in formatted_prompt
-    )
+    # Paper text is wrapped in an untrusted block with a per-prompt token (v0.4)
+    assert "<untrusted_" in formatted_prompt
+    assert "--- START PAPER ---" not in formatted_prompt
+    assert test_paper_content in formatted_prompt
     assert prompts.REVIEW_SECTION_SUMMARY in formatted_prompt
     assert prompts.REVIEW_SECTION_STRENGTHS in formatted_prompt
     assert prompts.REVIEW_SECTION_WEAKNESSES in formatted_prompt
@@ -42,10 +42,10 @@ def test_format_review_prompt_empty_content():
         test_paper_content, "General Academic"
     )
 
-    assert (
-        f"--- START PAPER ---\n{test_paper_content}\n--- END PAPER ---"
-        in formatted_prompt
-    )
+    # Paper text is wrapped in an untrusted block with a per-prompt token (v0.4)
+    assert "<untrusted_" in formatted_prompt
+    assert "--- START PAPER ---" not in formatted_prompt
+    assert test_paper_content in formatted_prompt
     assert prompts.REVIEW_SECTION_SUMMARY in formatted_prompt
     assert prompts.REVIEW_SECTION_RECOMMENDATION in formatted_prompt
     assert formatted_prompt.endswith("\nReview Output:\n")
