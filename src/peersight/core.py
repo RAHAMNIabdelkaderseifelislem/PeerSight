@@ -2,7 +2,17 @@ import json
 import logging
 from typing import Callable, Dict, List, Optional, Tuple, Union  # For type hints
 
-from . import agent, budget, chunking, config, evidence, parser, utils, venues
+from . import (
+    agent,
+    budget,
+    chunking,
+    config,
+    evidence,
+    parser,
+    reference_checks,
+    utils,
+    venues,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +123,6 @@ def generate_review(
             logger.warning(
                 "Could not find a reference section to extract references from."
             )
-        # For now, we just log them. In the next commit, we'll search them.
         if extracted_references:
             logger.info(
                 f"Extracted {len(extracted_references)} references. First few: {extracted_references[:3]}"
@@ -230,6 +239,12 @@ def generate_review(
         )
         return True, cleaned_review_text
     else:
+        if check_references:
+            checks = reference_checks.check_references(extracted_references)
+            parsed_review["reference_checks"] = [c.to_dict() for c in checks]
+            logger.info(
+                f"Reference structure check: {reference_checks.summarize(checks)}"
+            )
         logger.info("Successfully parsed review into structured data.")
         logger.debug(f"Parsed Review Data:\n{json.dumps(parsed_review, indent=2)}")
         return True, parsed_review

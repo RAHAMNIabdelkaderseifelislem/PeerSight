@@ -97,7 +97,7 @@ def setup_arg_parser():
     parser.add_argument(
         "--check-references",
         action="store_true",
-        help="Attempt to extract references and (in future) check their existence. (Experimental)",
+        help="Extract references and check their structure (year, author, DOI). Does not verify that works exist.",
     )
     parser.add_argument(
         "--venue-file",
@@ -146,7 +146,21 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
         prompts.REVIEW_SECTION_RECOMMENDATION,
         review_dict.get("recommendation", ""),
     ]
-    return "\n\n".join(p.strip() for p in parts if p is not None)
+    text = "\n\n".join(p.strip() for p in parts if p is not None)
+    checks = review_dict.get("reference_checks")
+    if checks is not None:
+        lines = [
+            f"- [{i}] {c['reference'][:120]} -- {'; '.join(c['issues'])}"
+            for i, c in enumerate(checks, start=1)
+            if not c["ok"]
+        ]
+        summary = f"{len(checks)} references checked (structure only; not verified against any database)."
+        text += (
+            "\n\n## Reference Checks\n"
+            + summary
+            + ("\n" + "\n".join(lines) if lines else "\nNo structural issues found.")
+        )
+    return text
 
 
 def handle_output(
