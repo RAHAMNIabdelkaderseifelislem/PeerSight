@@ -6,6 +6,14 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 0.4.0 (2025-12-14)
+
+- Venue profiles with `--venue-file`. Requirements are added to the review prompt. No online venue lookup.
+- Paragraphs are numbered so the review can cite them as `[¶n]`. Invalid citations are logged.
+- Paper text is treated as untrusted data: wrapped with a per-review token and checked for common injection phrases.
+- `--check-references` now reports structural problems (year, author, DOI). It does not verify that references exist.
+- Fixed: the reference section stops at an appendix heading.
+
 ## 0.3.0 (2025-09-21)
 
 - Added the provider layer: `ollama` (default), `openai` (OpenAI-compatible), and `anthropic`.
