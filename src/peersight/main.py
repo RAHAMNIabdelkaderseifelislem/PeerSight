@@ -106,6 +106,12 @@ def setup_arg_parser():
         help="Path to a venue profile (Name:, Page limit:, Anonymous:, ... lines). Adds venue requirements to the review.",
     )
     parser.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        help="Show only errors on stderr (overrides -v).",
+    )
+    parser.add_argument(
         "-v",
         "--verbose",
         action="count",
@@ -231,14 +237,43 @@ def handle_output(
         return False  # Output failed
 
 
+def show_config() -> str:
+    """Returns the effective settings as text. API keys are shown as set or not set, never their values."""
+
+    def mark(value: Any) -> str:
+        return "set" if value else "not set"
+
+    lines = [
+        f"PeerSight {__version__}",
+        f"Config file: {config.DOTENV_PATH or 'none (environment only)'}",
+        f"Provider: {config.LLM_PROVIDER}",
+        f"Model: {config.PEERSIGHT_MODEL or config.OLLAMA_MODEL}",
+        f"Context tokens: {config.MODEL_CONTEXT_TOKENS}",
+        f"Ollama URL: {config.OLLAMA_API_URL}",
+        f"Ollama num_ctx: {config.OLLAMA_NUM_CTX}",
+        f"Ollama timeout (s): {config.OLLAMA_TIMEOUT}",
+        f"OpenAI-compatible base URL: {config.OPENAI_BASE_URL}",
+        f"OpenAI-compatible API key: {mark(config.API_KEY)}",
+        f"Anthropic base URL: {config.ANTHROPIC_BASE_URL}",
+        f"Anthropic API key: {mark(config.ANTHROPIC_API_KEY)}",
+        f"Max output tokens (Anthropic): {config.PEERSIGHT_MAX_TOKENS}",
+    ]
+    return "\n".join(lines)
+
+
 def run():
     """Main entry point for the CLI application."""
     setup_logging()  # Configure logging first
+    if len(sys.argv) > 1 and sys.argv[1] == "config":
+        print(show_config())
+        sys.exit(0)
     exit_code = 0  # Default success exit code
     try:
         parser = setup_arg_parser()
         args = parser.parse_args()
         set_logging_level(args.verbose)  # Set level based on args
+        if args.quiet:
+            logging.getLogger().setLevel(logging.ERROR)
 
         # --- Log Initial Config ---
         logger.info("--- PeerSight CLI Initializing ---")
