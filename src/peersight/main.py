@@ -9,7 +9,7 @@ import logging
 import sys
 from typing import Any, Dict, Optional, Union  # Added Any
 
-from . import __version__, config, core, prompts, providers, utils
+from . import __version__, config, core, prompts, providers, utils, web
 
 # Define logger at module level, configure it in setup_logging
 logger = logging.getLogger(__name__)
@@ -266,6 +266,15 @@ def run():
     setup_logging()  # Configure logging first
     if len(sys.argv) > 1 and sys.argv[1] == "config":
         print(show_config())
+        sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] == "web":
+        web_parser = argparse.ArgumentParser(
+            prog="peersight web", description="Run the local web UI."
+        )
+        web_parser.add_argument("--host", default="127.0.0.1")
+        web_parser.add_argument("--port", type=int, default=8765)
+        web_args = web_parser.parse_args(sys.argv[2:])
+        web.serve(web_args.host, web_args.port)
         sys.exit(0)
     exit_code = 0  # Default success exit code
     try:
