@@ -6,6 +6,8 @@ sidebar_position: 6
 
 ```text
 peersight PAPER [options]
+peersight config            # show effective settings (keys shown as set / not set)
+peersight web [--host H] [--port P]   # local web UI, default 127.0.0.1:8765
 ```
 
 | Option | Purpose |
@@ -21,9 +23,14 @@ peersight PAPER [options]
 | `--search`, `--search-engine NAME` | Open a browser search for the paper title |
 | `--check-references` | Extract references and check their structure (year, author, DOI). Does not verify that works exist |
 | `--venue-file PATH` | Add a venue profile's requirements to the review. See [Venues](./venues) |
+| `-q, --quiet` | Show only errors on stderr |
 | `-v`, `-vv` | Progress output, then debug output |
 | `--version` | Print the version |
 
 Papers longer than one prompt are condensed section by section first. See [Long papers](./providers#long-papers).
+
+## Local web UI
+
+`peersight web` starts a page on `http://127.0.0.1:8765/`. Paste a paper, optionally add a venue profile, choose a provider, and get the review on the same page. Requests with a non-local Host header are refused. The UI is a skeleton: no accounts, no history, and no file upload yet.
 
 Exit codes: `0` success, `1` generation or output failure, `2` unexpected error.
