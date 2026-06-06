@@ -153,6 +153,19 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
         review_dict.get("recommendation", ""),
     ]
     text = "\n\n".join(p.strip() for p in parts if p is not None)
+    report = review_dict.get("format_report")
+    if report is not None:
+        score = report.get("score")
+        score_text = (
+            "not scored"
+            if score is None
+            else f"{round(score * 100)}% of decided checks passed"
+        )
+        lines = [
+            f"- {c['name']}: {c['status']} ({c['detail']})"
+            for c in report.get("checks", [])
+        ]
+        text += "\n\n## Venue Format Checks\n" + score_text + "\n" + "\n".join(lines)
     checks = review_dict.get("reference_checks")
     if checks is not None:
         lines = [

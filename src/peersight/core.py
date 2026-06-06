@@ -8,6 +8,7 @@ from . import (
     chunking,
     config,
     evidence,
+    format_checks,
     parser,
     reference_checks,
     utils,
@@ -186,10 +187,12 @@ def generate_review(
         top_p=top_p_override,
         provider=provider_override,
     )
+    venue_profile = None
     venue_block = ""
     if venue_file:
         try:
-            venue_block = venues.venue_prompt_block(venues.load_venue_file(venue_file))
+            venue_profile = venues.load_venue_file(venue_file)
+            venue_block = venues.venue_prompt_block(venue_profile)
         except (OSError, ValueError) as e:
             logger.error(f"Could not load venue profile '{venue_file}': {e}")
             return False, None
@@ -242,6 +245,9 @@ def generate_review(
         if check_references:
             checks = reference_checks.check_references(extracted_references)
             parsed_review["reference_checks"] = [c.to_dict() for c in checks]
+        if venue_profile is not None:
+            format_report = format_checks.check_format(paper_content, venue_profile)
+            parsed_review["format_report"] = format_checks.report_to_dict(format_report)
             logger.info(
                 f"Reference structure check: {reference_checks.summarize(checks)}"
             )
