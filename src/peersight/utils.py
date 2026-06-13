@@ -6,7 +6,7 @@ import webbrowser  # Import webbrowser
 from pathlib import Path
 from typing import Optional  # Import Optional
 
-from . import config, prompts
+from . import config, formats, prompts
 
 # Import pypdf
 try:
@@ -42,6 +42,10 @@ def read_paper_file(file_path_str: str) -> Optional[str]:
 
     if file_extension == ".txt":
         return _read_text_file_content(str(file_path))
+    elif file_extension == ".docx":
+        return formats.docx_to_text(str(file_path))
+    elif file_extension in (".tex", ".latex"):
+        return formats.latex_file_to_text(str(file_path))
     elif file_extension == ".pdf":
         if not PYPDF_AVAILABLE:
             logger.error(
@@ -51,7 +55,7 @@ def read_paper_file(file_path_str: str) -> Optional[str]:
         return _read_pdf_file_content(str(file_path))
     else:
         logger.error(
-            f"Unsupported file type: '{file_extension}'. Please provide a .txt or .pdf file."
+            f"Unsupported file type: '{file_extension}'. Please provide a .txt, .pdf, .docx, or .tex file."
         )
         return None
 

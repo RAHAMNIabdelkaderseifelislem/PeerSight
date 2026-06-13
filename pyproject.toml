@@ -41,6 +41,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# DOCX input (v0.6). LaTeX input needs no extra package.
+docx = [
+    "python-docx>=1.1",
+]
 # Define dependencies needed only for testing or development
 test = [
     "pytest",
@@ -49,6 +53,7 @@ test = [
 # Add a 'dev' group combining test and build tools
 dev = [
     # List the *actual* packages needed for dev, not the project itself
+    "python-docx>=1.1",  # so the DOCX tests run
     "pytest",          # Directly list test deps needed for dev
     "pytest-mock",
     "build",          # Add the build tool
