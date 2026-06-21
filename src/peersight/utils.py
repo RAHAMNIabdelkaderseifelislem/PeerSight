@@ -89,6 +89,19 @@ def _read_text_file_content(file_path: str, encoding: str = None) -> Optional[st
         return None
 
 
+# A page with fewer characters than this of extracted text counts as having no text layer.
+SCANNED_MIN_CHARS_PER_PAGE = 40
+
+
+def looks_scanned(page_texts) -> bool:
+    """True when the PDF has pages but almost no extractable text on average."""
+    texts = [t or "" for t in page_texts]
+    if not texts:
+        return False
+    total = sum(len(t.strip()) for t in texts)
+    return total / len(texts) < SCANNED_MIN_CHARS_PER_PAGE
+
+
 def _read_pdf_file_content(file_path: str) -> Optional[str]:
     """Extracts text content from a PDF file (Helper)."""
     logger.info(f"Attempting to read PDF file: {file_path}")
@@ -109,6 +122,21 @@ def _read_pdf_file_content(file_path: str) -> Optional[str]:
                 )
 
         full_text = "\n".join(filter(None, text_parts))  # Join non-empty page texts
+        if looks_scanned(text_parts):
+            logger.warning(
+                f"PDF '{file_path}' has little or no text layer; it looks scanned."
+            )
+            from . import ocr
+
+            ocr_text = ocr.ocr_pdf(file_path)
+            if ocr_text and ocr_text.strip():
+                return ocr_text
+            logger.error(
+                f"PDF '{file_path}' appears to be scanned and no text could be read from it. "
+                'Install OCR support (pip install "peersight[ocr]" and the Tesseract program) '
+                "or provide a text-based PDF."
+            )
+            return None
         if not full_text.strip():
             logger.warning(
                 f"Extracted text from PDF '{file_path}' is empty or only whitespace."

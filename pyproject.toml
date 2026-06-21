@@ -41,6 +41,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# OCR for scanned PDFs (v0.6). Also needs the Tesseract program on PATH.
+ocr = [
+    "pypdfium2>=4",
+    "pytesseract>=0.3.10",
+]
 # DOCX input (v0.6). LaTeX input needs no extra package.
 docx = [
     "python-docx>=1.1",
