@@ -55,6 +55,7 @@ Your review should critically assess general academic merit AND suitability/cont
 4.  Sub-criteria headers (e.g., "### Originality & Novelty") MUST also be on their own lines.
 5.  Provide comments or bullet points (`- `) under each sub-criterion. If a sub-criterion is not applicable or no specific comment, state "N/A" or "No specific comments."
 6.  When a comment concerns the paper, cite the paragraph with its marker, e.g. [¶12]. Use only markers that appear in the paper text.
+{language_rule}
 
 **REVIEW STRUCTURE & GUIDELINES:**
 
@@ -118,7 +119,10 @@ Review Output:
 
 
 def format_strict_review_prompt(
-    paper_content: str, paper_specialty: str, venue_block: str = ""
+    paper_content: str,
+    paper_specialty: str,
+    venue_block: str = "",
+    language_rule: str = "",
 ) -> str:
     """Formats the strict peer review prompt template.
 
@@ -148,6 +152,7 @@ def format_strict_review_prompt(
             f'"{opt}"' for opt in REVIEW_RECOMMENDATION_OPTIONS
         ),
         venue_section=venue_section,
+        language_rule=f"7.  {language_rule}" if language_rule else "",
         untrusted_notice=safety.notice_for(boundary),
         paper_content=safety.wrap_untrusted(paper_content, boundary),
     )

@@ -100,6 +100,12 @@ def setup_arg_parser():
         help="Extract references and check their structure (year, author, DOI). Does not verify that works exist.",
     )
     parser.add_argument(
+        "--review-language",
+        default="auto",
+        choices=["auto", "en", "fr", "ar"],
+        help="Language for the review body text (default: detect from the paper). Section headers stay in English.",
+    )
+    parser.add_argument(
         "--venue-file",
         default=None,
         metavar="PATH",
@@ -349,6 +355,7 @@ def run():
             check_references=args.check_references,  # Pass check references flag
             provider_override=args.provider,
             venue_file=args.venue_file,
+            review_language=args.review_language,
         )
 
         print("-" * 30, file=sys.stderr)

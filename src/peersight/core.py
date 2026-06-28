@@ -9,6 +9,7 @@ from . import (
     config,
     evidence,
     format_checks,
+    language,
     parser,
     reference_checks,
     utils,
@@ -76,6 +77,7 @@ def generate_review(
     check_references: bool = False,  # New flag
     provider_override: Optional[str] = None,  # "ollama" (default) or "openai"
     venue_file: Optional[str] = None,  # Path to a venue profile (v0.4)
+    review_language: str = "auto",  # auto, en, fr, or ar (v0.6)
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -210,8 +212,17 @@ def generate_review(
         logger.info("Review input was condensed to fit the context window.")
 
     # Call the ReviewerAgent's generate_review method
+    try:
+        chosen_language = language.resolve_language(review_language, paper_content)
+    except ValueError as e:
+        logger.error(str(e))
+        return False, None
+    logger.info(f"Review language: {chosen_language}")
     raw_review_output = reviewer_agent.generate_review(
-        review_input, determined_specialty, venue_block
+        review_input,
+        determined_specialty,
+        venue_block,
+        language.language_instruction(chosen_language),
     )
 
     if not raw_review_output:
