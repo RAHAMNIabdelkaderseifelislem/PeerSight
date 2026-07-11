@@ -3,6 +3,22 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.0] - 2026-07-11
+
+### Added
+- Venue fit and format checks, shown with `--venue-file`: page limit (for PDFs), required sections, and anonymity (emails or author lines). Each check is pass, fail, or unknown. Citation style is always unknown in this version.
+- DOCX input (`.docx`, needs the optional `docx` extra). Headings are kept.
+- LaTeX input (`.tex`). The conversion is a regex pass: no macro expansion and no `\input`.
+- OCR for scanned PDFs (optional `ocr` extra plus the Tesseract program). Scanned PDFs are now reported as an error when no text can be read, instead of an empty review.
+- Arabic and French: the review language is detected (or set with `--review-language`). The body text follows the paper's language; section headers stay in English.
+
+### Fixed
+- Scanned PDFs are no longer treated silently as empty (issue #13).
+
+### Notes
+- The OCR path was not run end-to-end on a real scan in this environment. Its missing-dependency path and the scanned-PDF detection are covered by tests.
+- Language detection is a heuristic for English, French, and Arabic only.
+
 ## [0.5.0] - 2026-04-12
 
 ### Added

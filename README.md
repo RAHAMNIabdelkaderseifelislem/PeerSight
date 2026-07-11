@@ -1,6 +1,6 @@
 # PeerSight - AI Academic Paper Reviewer
 
-**Version:** 0.5.0
+**Version:** 0.6.0
 
 PeerSight is an AI-powered command-line tool designed to automate and enhance the academic paper review process. It acts like a virtual journal reviewer, leveraging local Large Language Models (LLMs) via Ollama to provide structured peer reviews of research papers supplied as plain text files.
 

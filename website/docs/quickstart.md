@@ -39,3 +39,12 @@ To use a cloud provider instead (this sends the paper to that provider):
 export ANTHROPIC_API_KEY="..."        # keep keys out of files you commit
 peersight paper.txt --provider anthropic --model "<model-name>"
 ```
+
+## Optional extras
+
+```bash
+pip install "peersight[docx]"   # DOCX input
+pip install "peersight[ocr]"    # OCR for scanned PDFs (also install the Tesseract program)
+```
+
+LaTeX (`.tex`) input needs no extra package.

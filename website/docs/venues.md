@@ -36,7 +36,18 @@ peersight paper.txt --venue-file venue.txt
 
 Unknown keys are ignored with a warning.
 
+## Format checks
+
+The review output includes a "Venue Format Checks" section with one line per check:
+
+- **page limit**: checked for PDFs. For plain text and DOCX the page count is unknown, so the check is reported as unknown.
+- **section: NAME**: pass when a heading with that name exists, ignoring case and numbering.
+- **anonymity**: only when `Anonymous: yes`. Fails if emails or author lines are found.
+- **citation style**: always unknown in this version.
+
+The score is the share of decided checks (pass or fail) that passed. Unknown checks do not count.
+
 ## What it does not do
 
 - PeerSight does **not** look up venues online. You write the profile.
-- The reviewer is told the requirements, but PeerSight does not measure the page count or check formatting. Those checks are not in this version.
+- Formatting beyond the checks above (fonts, margins, figure rules) is not checked.
