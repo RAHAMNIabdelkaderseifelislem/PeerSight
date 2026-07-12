@@ -54,6 +54,7 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.6 | `1f3f7a9` | 2026-06-21T22:33:49+01:00 | feat: OCR for scanned PDFs with clear reporting |
 | v0.6 | `d91d569` | 2026-06-28T09:43:43+01:00 | feat: Arabic and French prompt and output support |
 | v0.6 | `a59f047` | 2026-07-11T21:13:50+01:00 | chore: bump version to 0.6 |
+| v0.6 | `f3d57e1` | 2026-07-12T20:47:19+01:00 | build: make python-docx a core dependency |
 
 ## Planned timestamps (not yet created)
 
