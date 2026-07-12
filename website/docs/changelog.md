@@ -9,7 +9,7 @@ The full changelog is kept in the repository as [CHANGELOG.md](https://github.co
 ## 0.6.0 (2026-07-11)
 
 - Venue fit and format checks (page limit for PDFs, required sections, anonymity) with `--venue-file`.
-- DOCX and LaTeX input. DOCX needs the `docx` extra.
+- DOCX and LaTeX input. `python-docx` is a core dependency.
 - Scanned PDFs are reported as an error. OCR is available with the `ocr` extra and Tesseract.
 - Arabic and French review text. Section headers stay in English.
 

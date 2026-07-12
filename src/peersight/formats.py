@@ -1,6 +1,6 @@
 """Input conversion for DOCX and LaTeX papers (v0.6).
 
-DOCX needs the optional `python-docx` package (`pip install "peersight[docx]"`).
+DOCX uses `python-docx`, which is a core dependency since v0.6.0.
 LaTeX is converted with a small regex pass. It does not expand macros or follow
 \\input, and it is not a LaTeX parser. Check the result for odd text.
 """
@@ -24,7 +24,7 @@ def docx_to_text(path: str) -> Optional[str]:
     """Extracts paragraphs from a .docx file. Headings become '## ' or '### ' lines."""
     if not DOCX_AVAILABLE:
         logger.error(
-            "DOCX input needs the 'python-docx' package. Install it: pip install \"peersight[docx]\""
+            "DOCX input needs the 'python-docx' package. Reinstall peersight or run: pip install \"python-docx>=1.1\""
         )
         return None
     document = docx.Document(path)

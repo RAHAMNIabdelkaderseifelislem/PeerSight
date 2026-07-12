@@ -43,8 +43,7 @@ peersight paper.txt --provider anthropic --model "<model-name>"
 ## Optional extras
 
 ```bash
-pip install "peersight[docx]"   # DOCX input
 pip install "peersight[ocr]"    # OCR for scanned PDFs (also install the Tesseract program)
 ```
 
-LaTeX (`.tex`) input needs no extra package.
+DOCX (`.docx`) and LaTeX (`.tex`) input need no extra package.

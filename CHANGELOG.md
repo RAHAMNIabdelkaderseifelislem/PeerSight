@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Venue fit and format checks, shown with `--venue-file`: page limit (for PDFs), required sections, and anonymity (emails or author lines). Each check is pass, fail, or unknown. Citation style is always unknown in this version.
-- DOCX input (`.docx`, needs the optional `docx` extra). Headings are kept.
+- DOCX input (`.docx`). `python-docx` is a core dependency. Headings are kept.
 - LaTeX input (`.tex`). The conversion is a regex pass: no macro expansion and no `\input`.
 - OCR for scanned PDFs (optional `ocr` extra plus the Tesseract program). Scanned PDFs are now reported as an error when no text can be read, instead of an empty review.
 - Arabic and French: the review language is detected (or set with `--review-language`). The body text follows the paper's language; section headers stay in English.

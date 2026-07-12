@@ -37,6 +37,7 @@ dependencies = [
     "python-dotenv",
     "requests",
     "pypdf",
+    "python-docx>=1.1",  # DOCX input (core since v0.6.0)
     # Testing dependencies are often handled separately (see [project.optional-dependencies])
 ]
 
@@ -46,10 +47,8 @@ ocr = [
     "pypdfium2>=4",
     "pytesseract>=0.3.10",
 ]
-# DOCX input (v0.6). LaTeX input needs no extra package.
-docx = [
-    "python-docx>=1.1",
-]
+# DOCX input is a core dependency since v0.6.0. Kept as an empty alias so older install commands still work.
+docx = []
 # Define dependencies needed only for testing or development
 test = [
     "pytest",
