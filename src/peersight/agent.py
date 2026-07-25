@@ -146,6 +146,7 @@ class ReviewerAgent:
         paper_specialty: str,
         venue_block: str = "",
         language_rule: str = "",
+        focus_block: str = "",
     ) -> Optional[str]:
         """
         Uses an LLM to generate a structured peer review.
@@ -164,7 +165,7 @@ class ReviewerAgent:
         # Use the new strict prompt template
         # We will modify format_strict_review_prompt later to actually use paper_specialty
         prompt_text = prompts.format_strict_review_prompt(
-            paper_content, paper_specialty, venue_block, language_rule
+            paper_content, paper_specialty, venue_block, language_rule, focus_block
         )
         logger.info(f"Generating review for paper in specialty: {paper_specialty}...")
         logger.debug(f"Strict review prompt (first 500 chars): {prompt_text[:500]}...")

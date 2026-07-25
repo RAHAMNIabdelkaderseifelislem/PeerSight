@@ -11,6 +11,7 @@ from . import (
     format_checks,
     language,
     parser,
+    personas,
     reference_checks,
     utils,
     venues,
@@ -63,6 +64,45 @@ def build_review_input(
     return combined, True
 
 
+_PANEL_FIELDS = ("summary", "strengths", "weaknesses", "recommendation")
+
+
+def _run_panel(
+    primary: Dict,
+    primary_persona: str,
+    extra_personas: List[str],
+    reviewer_agent: agent.ReviewerAgent,
+    review_input: str,
+    specialty: str,
+    venue_block: str,
+    language_rule: str,
+) -> List[Dict]:
+    """Runs the extra reviewers and returns one entry per reviewer, primary first."""
+    panel = [{"persona": primary_persona, "parsed": True}]
+    panel[0].update({k: primary.get(k, "") for k in _PANEL_FIELDS})
+    for name in extra_personas:
+        logger.info(f"Running extra reviewer: {name}")
+        raw = reviewer_agent.generate_review(
+            review_input,
+            specialty,
+            venue_block,
+            language_rule,
+            focus_block=personas.focus_block(name),
+        )
+        cleaned = utils.clean_llm_output(raw) if raw else None
+        parsed = parser.parse_review_text(cleaned) if cleaned else None
+        if parsed is None:
+            logger.warning(
+                f"Reviewer '{name}' output could not be parsed; keeping raw text."
+            )
+            panel.append({"persona": name, "parsed": False, "text": cleaned or ""})
+        else:
+            entry = {"persona": name, "parsed": True}
+            entry.update({k: parsed.get(k, "") for k in _PANEL_FIELDS})
+            panel.append(entry)
+    return panel
+
+
 # Modify return type hint
 # Add temperature parameter
 def generate_review(
@@ -78,12 +118,18 @@ def generate_review(
     provider_override: Optional[str] = None,  # "ollama" (default) or "openai"
     venue_file: Optional[str] = None,  # Path to a venue profile (v0.4)
     review_language: str = "auto",  # auto, en, fr, or ar (v0.6)
+    reviewers: int = 1,  # Panel size, 1 to 4 (v0.7)
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
     Accepts optional overrides for model, API URL, and temperature.
     """
     logger.info(f"Starting review generation for: {paper_path}")
+    try:
+        persona_names = personas.panel_names(reviewers)
+    except ValueError as e:
+        logger.error(str(e))
+        return False, None
     # ... (log model/URL overrides) ...
     if model_override:
         logger.debug(f"Using CLI model override: {model_override}")
@@ -218,11 +264,13 @@ def generate_review(
         logger.error(str(e))
         return False, None
     logger.info(f"Review language: {chosen_language}")
+    language_rule = language.language_instruction(chosen_language)
     raw_review_output = reviewer_agent.generate_review(
         review_input,
         determined_specialty,
         venue_block,
-        language.language_instruction(chosen_language),
+        language_rule,
+        focus_block=personas.focus_block(persona_names[0]),
     )
 
     if not raw_review_output:
@@ -261,6 +309,17 @@ def generate_review(
             parsed_review["format_report"] = format_checks.report_to_dict(format_report)
             logger.info(
                 f"Reference structure check: {reference_checks.summarize(checks)}"
+            )
+        if len(persona_names) > 1:
+            parsed_review["panel"] = _run_panel(
+                parsed_review,
+                persona_names[0],
+                persona_names[1:],
+                reviewer_agent,
+                review_input,
+                determined_specialty,
+                venue_block,
+                language_rule,
             )
         logger.info("Successfully parsed review into structured data.")
         logger.debug(f"Parsed Review Data:\n{json.dumps(parsed_review, indent=2)}")

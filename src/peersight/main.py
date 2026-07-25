@@ -106,6 +106,13 @@ def setup_arg_parser():
         help="Language for the review body text (default: detect from the paper). Section headers stay in English.",
     )
     parser.add_argument(
+        "--reviewers",
+        type=int,
+        choices=[1, 2, 3, 4],
+        default=1,
+        help="Number of reviewers in the panel, each with a different focus (default: 1). Each extra reviewer is one more LLM call.",
+    )
+    parser.add_argument(
         "--venue-file",
         default=None,
         metavar="PATH",
@@ -145,6 +152,19 @@ def set_logging_level(verbosity_level):
         logger.log(level, f"Effective logging level set to: {new_level_name}")
 
 
+def _panel_entry_text(entry: Dict[str, Any]) -> str:
+    """Formats one reviewer of a panel for the text output (v0.7)."""
+    head = f"### Reviewer: {entry.get('persona', 'unknown')}"
+    if not entry.get("parsed", False):
+        return head + "\n(output could not be parsed)\n" + entry.get("text", "")
+    return (
+        head
+        + f"\nRecommendation: {entry.get('recommendation', '')}"
+        + f"\nStrengths: {entry.get('strengths', '')}"
+        + f"\nWeaknesses: {entry.get('weaknesses', '')}"
+    )
+
+
 def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
     """Formats the parsed review dictionary back into text."""
     # ... (Keep this helper function as is) ...
@@ -159,6 +179,11 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
         review_dict.get("recommendation", ""),
     ]
     text = "\n\n".join(p.strip() for p in parts if p is not None)
+    panel = review_dict.get("panel")
+    if panel:
+        text += "\n\n## Reviewer Panel\n" + "\n\n".join(
+            _panel_entry_text(e) for e in panel
+        )
     report = review_dict.get("format_report")
     if report is not None:
         score = report.get("score")
@@ -356,6 +381,7 @@ def run():
             provider_override=args.provider,
             venue_file=args.venue_file,
             review_language=args.review_language,
+            reviewers=args.reviewers,
         )
 
         print("-" * 30, file=sys.stderr)
