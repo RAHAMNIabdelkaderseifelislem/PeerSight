@@ -87,3 +87,26 @@ Small sample.
 ## Recommendation
 Minor Revision
 """
+
+
+def test_verification_report_is_attached_and_rendered(monkeypatch, tmp_path):
+    from peersight import main as main_module
+
+    paper = tmp_path / "p.txt"
+    paper.write_text('Title\n\nThe method uses "two stacked layers" for speed.\n')
+    review = REVIEW.replace(
+        "Small sample.", 'Quote "a sentence the paper never says" [¶7].'
+    )
+    monkeypatch.setattr(
+        agent_module.ReviewerAgent, "generate_review", lambda self, *a, **k: review
+    )
+    monkeypatch.setattr(
+        agent_module.EditorAgent, "determine_paper_specialty", lambda self, t: "AI"
+    )
+    ok, data = core.generate_review(str(paper))
+    assert ok
+    assert data["verification"]["quotes_not_found"] == 1
+    assert data["verification"]["invalid_markers"] == [7]
+    text = main_module.format_review_dict_to_text(data)
+    assert "## Verification" in text
+    assert "1 not found word for word" in text

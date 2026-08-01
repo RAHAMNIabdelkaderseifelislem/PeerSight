@@ -197,6 +197,23 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
             for c in report.get("checks", [])
         ]
         text += "\n\n## Venue Format Checks\n" + score_text + "\n" + "\n".join(lines)
+    verif = review_dict.get("verification")
+    if verif is not None:
+        lines = [
+            f'- "{q["quote"][:120]}"' for q in verif.get("quotes", []) if not q["found"]
+        ]
+        summary = (
+            f"{verif.get('quotes_checked', 0)} quoted passages checked; "
+            f"{verif.get('quotes_not_found', 0)} not found word for word in the paper."
+        )
+        markers = verif.get("invalid_markers", [])
+        if markers:
+            summary += f" Cited markers outside the paper: {markers}."
+        text += (
+            "\n\n## Verification\n"
+            + summary
+            + ("\n" + "\n".join(lines) if lines else "")
+        )
     checks = review_dict.get("reference_checks")
     if checks is not None:
         lines = [

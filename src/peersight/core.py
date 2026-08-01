@@ -15,6 +15,7 @@ from . import (
     reference_checks,
     utils,
     venues,
+    verification,
 )
 
 logger = logging.getLogger(__name__)
@@ -310,6 +311,9 @@ def generate_review(
             logger.info(
                 f"Reference structure check: {reference_checks.summarize(checks)}"
             )
+        parsed_review["verification"] = verification.build_report(
+            cleaned_review_text, paper_content, paragraph_count
+        )
         if len(persona_names) > 1:
             parsed_review["panel"] = _run_panel(
                 parsed_review,
