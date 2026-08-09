@@ -113,6 +113,21 @@ def setup_arg_parser():
         help="Number of reviewers in the panel, each with a different focus (default: 1). Each extra reviewer is one more LLM call.",
     )
     parser.add_argument(
+        "--check-citations",
+        action="store_true",
+        help="Match in-text citations with the reference list by surname and year (string match only).",
+    )
+    parser.add_argument(
+        "--check-novelty",
+        action="store_true",
+        help="List sentences that claim novelty. Claims are marked not verified.",
+    )
+    parser.add_argument(
+        "--related",
+        metavar="FILE",
+        help="File with related-work titles, one per line. Implies --check-novelty and reports title overlap.",
+    )
+    parser.add_argument(
         "--venue-file",
         default=None,
         metavar="PATH",
@@ -214,6 +229,42 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
             + summary
             + ("\n" + "\n".join(lines) if lines else "")
         )
+    cite = review_dict.get("citation_checks")
+    if cite is not None:
+        lines = [
+            f"- {c}: no matching reference" for c in cite.get("unmatched_citations", [])
+        ]
+        lines += [
+            f"- listed but not cited in the text: {r}"
+            for r in cite.get("uncited_references", [])
+        ]
+        text += (
+            "\n\n## Citation Checks\n"
+            + f"{cite.get('in_text_citations', 0)} in-text citations, {cite.get('references', 0)} references. "
+            + f"Method: {cite.get('method', '')}."
+            + ("\n" + "\n".join(lines) if lines else "\nNo mismatches found.")
+        )
+    nov = review_dict.get("novelty")
+    if nov is not None:
+        lines = [f"- [¶{c['marker']}] {c['sentence']}" for c in nov.get("claims", [])]
+        text += (
+            "\n\n## Novelty Checks\n"
+            + f"{nov.get('claim_status', '')}."
+            + ("\n" + "\n".join(lines) if lines else "\nNo novelty claims found.")
+        )
+        if "overlaps" in nov:
+            ov = nov["overlaps"]
+            text += (
+                f"\nRelated-work title overlap ({nov.get('related_titles_checked', 0)} titles checked): "
+                + (
+                    "\n"
+                    + "\n".join(
+                        f"- {o['related']} (similarity {o['similarity']})" for o in ov
+                    )
+                    if ov
+                    else "none above threshold"
+                )
+            )
     checks = review_dict.get("reference_checks")
     if checks is not None:
         lines = [
@@ -399,6 +450,9 @@ def run():
             venue_file=args.venue_file,
             review_language=args.review_language,
             reviewers=args.reviewers,
+            check_citations_flag=args.check_citations,
+            check_novelty_flag=args.check_novelty,
+            related_file=args.related,
         )
 
         print("-" * 30, file=sys.stderr)

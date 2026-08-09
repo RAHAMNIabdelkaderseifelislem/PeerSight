@@ -6,10 +6,12 @@ from . import (
     agent,
     budget,
     chunking,
+    citations,
     config,
     evidence,
     format_checks,
     language,
+    novelty,
     parser,
     personas,
     reference_checks,
@@ -120,6 +122,9 @@ def generate_review(
     venue_file: Optional[str] = None,  # Path to a venue profile (v0.4)
     review_language: str = "auto",  # auto, en, fr, or ar (v0.6)
     reviewers: int = 1,  # Panel size, 1 to 4 (v0.7)
+    check_citations_flag: bool = False,  # In-text vs reference list (v0.7)
+    check_novelty_flag: bool = False,  # Novelty claim listing (v0.7)
+    related_file: Optional[str] = None,  # Related-work titles, one per line (v0.7)
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -131,6 +136,14 @@ def generate_review(
     except ValueError as e:
         logger.error(str(e))
         return False, None
+    related_titles: Optional[List[str]] = None
+    if related_file:
+        try:
+            with open(related_file, "r", encoding="utf-8") as fh:
+                related_titles = [ln.strip() for ln in fh if ln.strip()][:500]
+        except OSError as e:
+            logger.error(f"Could not read related-work file '{related_file}': {e}")
+            return False, None
     # ... (log model/URL overrides) ...
     if model_override:
         logger.debug(f"Using CLI model override: {model_override}")
@@ -314,6 +327,12 @@ def generate_review(
         parsed_review["verification"] = verification.build_report(
             cleaned_review_text, paper_content, paragraph_count
         )
+        if check_citations_flag:
+            parsed_review["citation_checks"] = citations.check_citations(paper_content)
+        if check_novelty_flag or related_titles is not None:
+            parsed_review["novelty"] = novelty.build_report(
+                paper_content, related_titles
+            )
         if len(persona_names) > 1:
             parsed_review["panel"] = _run_panel(
                 parsed_review,

@@ -110,3 +110,39 @@ def test_verification_report_is_attached_and_rendered(monkeypatch, tmp_path):
     text = main_module.format_review_dict_to_text(data)
     assert "## Verification" in text
     assert "1 not found word for word" in text
+
+
+def test_citation_and_novelty_sections_in_text_output(monkeypatch, tmp_path):
+    from peersight import main as main_module
+
+    paper = tmp_path / "p.txt"
+    paper.write_text(
+        "Title\n\nWe follow Jones et al., 2020 here.\n\n"
+        "To the best of our knowledge this is novel.\n\n"
+        "References\n\nSmith, J. (2019). A paper.\n"
+    )
+    related = tmp_path / "rel.txt"
+    related.write_text("Title\n")
+    monkeypatch.setattr(
+        agent_module.ReviewerAgent, "generate_review", lambda self, *a, **k: REVIEW
+    )
+    monkeypatch.setattr(
+        agent_module.EditorAgent, "determine_paper_specialty", lambda self, t: "AI"
+    )
+    ok, data = core.generate_review(
+        str(paper), check_citations_flag=True, related_file=str(related)
+    )
+    assert ok
+    assert data["citation_checks"]["unmatched_citations"] == ["Jones, 2020"]
+    assert data["novelty"]["overlaps"][0]["related"] == "Title"
+    text = main_module.format_review_dict_to_text(data)
+    assert "## Citation Checks" in text and "## Novelty Checks" in text
+    assert "Jones, 2020" in text
+
+
+def test_missing_related_file_fails_cleanly(tmp_path):
+    paper = tmp_path / "p.txt"
+    paper.write_text("Title\n\nBody.\n")
+    assert core.generate_review(
+        str(paper), related_file=str(tmp_path / "nope.txt")
+    ) == (False, None)
