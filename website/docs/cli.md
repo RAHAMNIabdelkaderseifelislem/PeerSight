@@ -30,6 +30,17 @@ peersight web [--host H] [--port P]   # local web UI, default 127.0.0.1:8765
 
 Papers longer than one prompt are condensed section by section first. See [Long papers](./providers#long-papers).
 
+## Review checks (v0.7)
+
+| Flag | What it does |
+|---|---|
+| `--reviewers N` | Run a panel of N reviewers (1 to 4). Each extra reviewer is one more LLM call. |
+| `--check-citations` | Match in-text citations to the reference list by surname and year (string match only). |
+| `--check-novelty` | List sentences that claim novelty. They stay "not verified". |
+| `--related FILE` | Compare the title with related-work titles (one per line). Implies `--check-novelty`. |
+
+The verification pass runs on every review and needs no flag.
+
 ## Local web UI
 
 `peersight web` starts a page on `http://127.0.0.1:8765/`. Paste a paper, optionally add a venue profile, choose a provider, and get the review on the same page. Requests with a non-local Host header are refused. The UI is a skeleton: no accounts, no history, and no file upload yet.

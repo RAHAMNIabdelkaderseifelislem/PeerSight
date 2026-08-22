@@ -24,7 +24,7 @@ else:
     print(result["text"])     # model output that did not match the expected sections
 ```
 
-## `review(paper_path, *, provider=None, model=None, temperature=None, venue_file=None, check_references=False)`
+## `review(paper_path, *, provider=None, model=None, temperature=None, venue_file=None, check_references=False, reviewers=1, check_citations=False, check_novelty=False)`
 
 Returns a dict.
 
