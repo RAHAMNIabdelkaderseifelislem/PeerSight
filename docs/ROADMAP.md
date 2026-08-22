@@ -26,8 +26,8 @@ through early December 2026.
 | **v0.3** | Long papers (chunking/token budget) + multi-provider | 2025-08-16 → 2025-09-28 (weekends) | Planned |
 | **v0.4** | Venue profiles, prompt builder, evidence links, injection defences, reference checks | 2025-10-04 → 2025-12-28 (weekends) | Planned |
 | **v0.5** | Python API, better CLI, local web UI | 2026-02-07 → 2026-04-26 (weekends) | Planned |
-| **v0.6** | Venue fit, format checks, DOCX/LaTeX, OCR, Arabic & French | 2026-06-02 → 2026-07-18 (summer weekends + occasional weekdays) | Planned |
-| **v0.7** | Multi-reviewer, verification pass, novelty & citation checks | 2026-07-20 → 2026-08-29 (summer weekends + occasional weekdays) | Planned |
+| **v0.6** | Venue fit, format checks, DOCX/LaTeX, OCR, Arabic & French | 2026-06-02 → 2026-07-18 (summer weekends + occasional weekdays) | Done (v0.6.0) |
+| **v0.7** | Multi-reviewer, verification pass, novelty & citation checks | 2026-07-20 → 2026-08-29 (summer weekends + occasional weekdays) | Done (v0.7.0) |
 | **v0.8** | Revision plan, re-review, response letter, batch review | 2026-08-31 → 2026-09-20 (early-Sep weekends + occasional weekdays) | Planned |
 | **v0.9** | Evaluation, security audit, feature freeze | 2026-12-12 → 2026-12-20 (weekends) | Planned |
 | **v1.0** | Stable API, 80% coverage, guides, Docker | 2026-12-26 onward (real time) | Current |
