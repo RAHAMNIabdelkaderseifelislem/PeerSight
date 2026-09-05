@@ -9,7 +9,7 @@ import logging
 import sys
 from typing import Any, Dict, Optional, Union  # Added Any
 
-from . import __version__, config, core, prompts, providers, utils, web
+from . import __version__, config, core, prompts, providers, revision, utils, web
 
 # Define logger at module level, configure it in setup_logging
 logger = logging.getLogger(__name__)
@@ -126,6 +126,11 @@ def setup_arg_parser():
         "--related",
         metavar="FILE",
         help="File with related-work titles, one per line. Implies --check-novelty and reports title overlap.",
+    )
+    parser.add_argument(
+        "--plan-out",
+        metavar="FILE",
+        help="Save a revision plan (JSON) built from the weaknesses. Edit it, then pass it to --previous-plan in a later round.",
     )
     parser.add_argument(
         "--venue-file",
@@ -453,11 +458,19 @@ def run():
             check_citations_flag=args.check_citations,
             check_novelty_flag=args.check_novelty,
             related_file=args.related,
+            build_plan_flag=bool(args.plan_out),
         )
 
         print("-" * 30, file=sys.stderr)
 
         # --- Handle Output ---
+        if core_success and args.plan_out and isinstance(result_data, dict):
+            try:
+                revision.save_plan(result_data["revision_plan"], args.plan_out)
+                print(f"Revision plan saved to: {args.plan_out}", file=sys.stderr)
+            except OSError as e:
+                logger.error(f"Could not save revision plan: {e}")
+                print(f"Error: could not save revision plan: {e}", file=sys.stderr)
         if core_success:
             logger.info("Core review generation successful.")
             output_success = handle_output(result_data, args.output, args.json)

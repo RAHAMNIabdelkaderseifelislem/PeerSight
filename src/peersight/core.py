@@ -15,6 +15,7 @@ from . import (
     parser,
     personas,
     reference_checks,
+    revision,
     utils,
     venues,
     verification,
@@ -125,6 +126,7 @@ def generate_review(
     check_citations_flag: bool = False,  # In-text vs reference list (v0.7)
     check_novelty_flag: bool = False,  # Novelty claim listing (v0.7)
     related_file: Optional[str] = None,  # Related-work titles, one per line (v0.7)
+    build_plan_flag: bool = False,  # Add a revision plan to the output (v0.8)
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -333,6 +335,8 @@ def generate_review(
             parsed_review["novelty"] = novelty.build_report(
                 paper_content, related_titles
             )
+        if build_plan_flag:
+            parsed_review["revision_plan"] = revision.build_plan(parsed_review)
         if len(persona_names) > 1:
             parsed_review["panel"] = _run_panel(
                 parsed_review,

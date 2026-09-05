@@ -146,3 +146,19 @@ def test_missing_related_file_fails_cleanly(tmp_path):
     assert core.generate_review(
         str(paper), related_file=str(tmp_path / "nope.txt")
     ) == (False, None)
+
+
+def test_build_plan_flag_adds_revision_plan(monkeypatch, tmp_path):
+    paper = tmp_path / "p.txt"
+    paper.write_text("Title\n\nBody text.\n")
+    monkeypatch.setattr(
+        agent_module.ReviewerAgent, "generate_review", lambda self, *a, **k: REVIEW
+    )
+    monkeypatch.setattr(
+        agent_module.EditorAgent, "determine_paper_specialty", lambda self, t: "AI"
+    )
+    ok, data = core.generate_review(str(paper), build_plan_flag=True)
+    assert ok
+    assert [i["id"] for i in data["revision_plan"]["items"]]
+    ok, data = core.generate_review(str(paper))
+    assert "revision_plan" not in data
