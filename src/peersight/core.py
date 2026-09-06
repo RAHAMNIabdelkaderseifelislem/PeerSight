@@ -127,6 +127,9 @@ def generate_review(
     check_novelty_flag: bool = False,  # Novelty claim listing (v0.7)
     related_file: Optional[str] = None,  # Related-work titles, one per line (v0.7)
     build_plan_flag: bool = False,  # Add a revision plan to the output (v0.8)
+    previous_plan: Optional[
+        Dict
+    ] = None,  # Plan from an earlier round: re-review mode (v0.8)
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -138,6 +141,12 @@ def generate_review(
     except ValueError as e:
         logger.error(str(e))
         return False, None
+    if previous_plan is not None:
+        try:
+            previous_plan = revision.validate_plan(previous_plan)
+        except ValueError as e:
+            logger.error(f"Invalid previous revision plan: {e}")
+            return False, None
     related_titles: Optional[List[str]] = None
     if related_file:
         try:
@@ -281,12 +290,16 @@ def generate_review(
         return False, None
     logger.info(f"Review language: {chosen_language}")
     language_rule = language.language_instruction(chosen_language)
+    primary_focus = personas.focus_block(persona_names[0])
+    if previous_plan is not None:
+        context = revision.reviewer_context(previous_plan)
+        primary_focus = f"{primary_focus}\n\n{context}" if primary_focus else context
     raw_review_output = reviewer_agent.generate_review(
         review_input,
         determined_specialty,
         venue_block,
         language_rule,
-        focus_block=personas.focus_block(persona_names[0]),
+        focus_block=primary_focus,
     )
 
     if not raw_review_output:
@@ -334,6 +347,10 @@ def generate_review(
         if check_novelty_flag or related_titles is not None:
             parsed_review["novelty"] = novelty.build_report(
                 paper_content, related_titles
+            )
+        if previous_plan is not None:
+            parsed_review["re_review"] = revision.compare_rounds(
+                previous_plan, parsed_review
             )
         if build_plan_flag:
             parsed_review["revision_plan"] = revision.build_plan(parsed_review)

@@ -133,6 +133,11 @@ def setup_arg_parser():
         help="Save a revision plan (JSON) built from the weaknesses. Edit it, then pass it to --previous-plan in a later round.",
     )
     parser.add_argument(
+        "--previous-plan",
+        metavar="FILE",
+        help="Re-review a revised paper using the revision plan saved from an earlier round (see --plan-out).",
+    )
+    parser.add_argument(
         "--venue-file",
         default=None,
         metavar="PATH",
@@ -217,6 +222,15 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
             for c in report.get("checks", [])
         ]
         text += "\n\n## Venue Format Checks\n" + score_text + "\n" + "\n".join(lines)
+    rr = review_dict.get("re_review")
+    if rr is not None:
+        changed = "changed" if rr.get("recommendation_changed") else "unchanged"
+        text += (
+            "\n\n## Re-review\n"
+            + f"Previous recommendation: {rr.get('previous_recommendation') or 'none'}. "
+            + f"New recommendation: {rr.get('new_recommendation') or 'none'} ({changed}). "
+            + f"{rr.get('note', '')}"
+        )
     verif = review_dict.get("verification")
     if verif is not None:
         lines = [
@@ -440,6 +454,17 @@ def run():
 
         print("-" * 30, file=sys.stderr)
 
+        previous_plan = None
+        if args.previous_plan:
+            try:
+                previous_plan = revision.load_plan(args.previous_plan)
+            except (OSError, ValueError) as e:
+                logger.error(
+                    f"Could not load previous plan '{args.previous_plan}': {e}"
+                )
+                print(f"Error: could not load previous plan: {e}", file=sys.stderr)
+                sys.exit(1)
+
         # --- Invoke Core Logic ---
         core_success, result_data = core.generate_review(
             paper_path=args.paper_path,
@@ -459,6 +484,7 @@ def run():
             check_novelty_flag=args.check_novelty,
             related_file=args.related,
             build_plan_flag=bool(args.plan_out),
+            previous_plan=previous_plan,
         )
 
         print("-" * 30, file=sys.stderr)
