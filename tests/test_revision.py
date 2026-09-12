@@ -49,3 +49,19 @@ def test_validate_rejects_bad_plans():
 def test_plan_text_lists_each_item():
     text = r.plan_to_text(r.build_plan(REVIEW))
     assert "[open] W2: Baselines are missing." in text
+
+
+def test_letter_quotes_comments_and_uses_placeholders_not_invented_changes():
+    plan = r.build_plan(REVIEW)
+    plan["items"][0]["response"] = "We added 20 participants (Section 4.2)."
+    plan["items"][2]["status"] = "rebutted"
+    letter = r.response_letter(plan, "My Paper")
+    assert "Paper: My Paper" in letter
+    assert "> The sample is small." in letter
+    assert "We added 20 participants (Section 4.2)." in letter
+    assert letter.count(r.PLACEHOLDER_CHANGE) == 1
+    assert r.PLACEHOLDER_REBUTTAL in letter
+
+
+def test_letter_without_title_uses_placeholder():
+    assert "[TO AUTHORS: paper title]" in r.response_letter(r.build_plan(REVIEW))

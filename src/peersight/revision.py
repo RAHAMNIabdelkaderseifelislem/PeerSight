@@ -107,3 +107,44 @@ def compare_rounds(
         "previous_items": len(previous.get("items", [])),
         "note": "Whether each point is resolved is not judged automatically. Check the new Weaknesses section.",
     }
+
+
+PLACEHOLDER_CHANGE = (
+    "[TO AUTHORS: describe the change made to the paper and where it is "
+    "(section, page, or paragraph). Do not describe a change that was not made.]"
+)
+PLACEHOLDER_REBUTTAL = "[TO AUTHORS: explain, with evidence from the paper, why this comment does not apply.]"
+
+
+def response_letter(plan: Dict[str, Any], paper_title: str = "") -> str:
+    """Builds a response-to-reviewers draft in Markdown.
+
+    The draft quotes each comment. Where the author has not written a response,
+    it leaves a placeholder. It never states a change that was not recorded.
+    """
+    title = paper_title.strip() or "[TO AUTHORS: paper title]"
+    lines = [
+        "# Response to reviewers",
+        "",
+        f"Paper: {title}",
+        f"Round: {plan.get('round', 1)}",
+        "",
+    ]
+    for item in plan["items"]:
+        status = item.get("status", "open")
+        response = (item.get("response") or "").strip()
+        if not response:
+            response = (
+                PLACEHOLDER_REBUTTAL if status == "rebutted" else PLACEHOLDER_CHANGE
+            )
+        lines += [
+            f"## Comment {item['id']}",
+            "",
+            f"> {item['comment']}",
+            "",
+            f"**Status:** {status}",
+            "",
+            f"**Response:** {response}",
+            "",
+        ]
+    return "\n".join(lines).rstrip() + "\n"

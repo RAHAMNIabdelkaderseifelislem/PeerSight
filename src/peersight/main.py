@@ -398,6 +398,33 @@ def run():
     if len(sys.argv) > 1 and sys.argv[1] == "config":
         print(show_config())
         sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] == "letter":
+        letter_parser = argparse.ArgumentParser(
+            prog="peersight letter",
+            description="Build a response-to-reviewers draft from a revision plan.",
+        )
+        letter_parser.add_argument("plan", help="Revision plan JSON (from --plan-out)")
+        letter_parser.add_argument(
+            "-o", "--output", help="Write the letter to this file"
+        )
+        letter_parser.add_argument(
+            "--title", default="", help="Paper title for the letter"
+        )
+        letter_args = letter_parser.parse_args(sys.argv[2:])
+        try:
+            plan = revision.load_plan(letter_args.plan)
+        except (OSError, ValueError) as e:
+            print(f"Error: could not load plan: {e}", file=sys.stderr)
+            sys.exit(1)
+        letter = revision.response_letter(plan, letter_args.title)
+        if letter_args.output:
+            if not utils.write_text_file(letter_args.output, letter):
+                print(f"Error: could not write {letter_args.output}", file=sys.stderr)
+                sys.exit(1)
+            print(f"Response letter saved to: {letter_args.output}", file=sys.stderr)
+        else:
+            print(letter)
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "web":
         web_parser = argparse.ArgumentParser(
             prog="peersight web", description="Run the local web UI."
