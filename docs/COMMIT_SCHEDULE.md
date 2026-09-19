@@ -59,16 +59,16 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.7 | `879bf55` | 2026-08-01T09:59:41+01:00 | feat: verification pass for quotes and paragraph markers |
 | v0.7 | `af34143` | 2026-08-09T22:32:44+01:00 | feat: novelty claim listing and citation string checks |
 | v0.7 | `d737b4a` | 2026-08-22T15:23:18+01:00 | chore: bump version to 0.7 and document review checks |
+| v0.8 | `bda46b4` | 2026-09-05T22:37:01+01:00 | feat: revision plan generation from weaknesses (--plan-out) |
+| v0.8 | `217df43` | 2026-09-06T10:30:08+01:00 | feat: re-review loop using the previous revision plan (--previous-plan) |
+| v0.8 | `5f3fb58` | 2026-09-12T16:37:06+01:00 | feat: response letter generation (peersight letter) |
+| v0.8 | `7aba9dc` | 2026-09-13T15:05:23+01:00 | feat: batch review of a folder of papers (peersight batch) |
+| v0.8 | `ffd4aad` | 2026-09-19T11:02:56+01:00 | chore: bump version to 0.8 and document the revision workflow |
 
 ## Planned timestamps (not yet created)
 
 | Version | Planned timestamp | Planned subject |
 |---|---|---|
-| v0.8 | 2026-09-05T22:37:01+01:00 | feat: revision plan generation |
-| v0.8 | 2026-09-06T10:30:08+01:00 | feat: re-review loop |
-| v0.8 | 2026-09-12T16:37:06+01:00 | feat: response letter generation |
-| v0.8 | 2026-09-13T15:05:23+01:00 | feat: batch review |
-| v0.8 | 2026-09-19T11:02:56+01:00 | chore: bump version to 0.8 |
 | v0.9 | 2026-12-12T22:21:47+01:00 | test: evaluation harness (sources and years only) |
 | v0.9 | 2026-12-13T09:59:07+01:00 | fix: security audit findings |
 | v0.9 | 2026-12-19T19:46:43+01:00 | docs: feature freeze and release notes |
