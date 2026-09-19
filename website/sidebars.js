@@ -9,6 +9,7 @@ const sidebars = {
     'providers',
     'venues',
     'checks',
+    'revision',
     'cli',
     'api',
     'privacy',
