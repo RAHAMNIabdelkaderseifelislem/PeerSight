@@ -83,6 +83,8 @@ ANTHROPIC_BASE_URL = os.getenv(
 ).rstrip("/")
 # Anthropic requires max_tokens for every request
 PEERSIGHT_MAX_TOKENS = _env_number("PEERSIGHT_MAX_TOKENS", 4096, int)
+# Max tokens per minute the OpenAI-compatible provider may use (v0.9). 0 turns pacing off.
+PEERSIGHT_TPM_LIMIT = _env_number("PEERSIGHT_TPM_LIMIT", 0, int)
 
 
 # --- Application Settings ---
