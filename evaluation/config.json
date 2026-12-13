@@ -1,0 +1,93 @@
+{
+  "dataset": {
+    "name": "PeerRead ICLR 2017 (accept/reject labels and PDFs)",
+    "citation": "Kang et al., A Dataset of Peer Reviews (PeerRead), NAACL 2018. Data: github.com/allenai/PeerRead, data/iclr_2017",
+    "license_note": "The PeerRead repository states no license for this data. Used for internal evaluation only. PDFs are not redistributed."
+  },
+  "sample": {
+    "seed": 2026,
+    "per_class": 20
+  },
+  "provider": {
+    "label": "groq",
+    "name": "openai",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-120b",
+    "api_key_env": "GROQ_API_KEY",
+    "temperature": 0.0,
+    "max_output_tokens": 6000,
+    "tpm_limit": 7000,
+    "daily_token_budget": 200000,
+    "daily_paper_cap": 0,
+    "note": "Free tier (checked 2026-12-19/22 via free-llm.com and vaaya.ai): 10 RPM, 100 RPD, 8K TPM, 200K TPD for gpt-oss-120b. Older figures of 30 RPM and 1K RPD are out of date."
+  },
+  "reviewers": 1,
+  "review_language": "en",
+  "daily_token_margin": 30000,
+  "positive_recommendations": [
+    "Accept",
+    "Minor Revision"
+  ],
+  "fallbacks": [
+    {
+      "label": "openrouter",
+      "name": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "model": "google/gemma-4-31b-it:free",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "temperature": 0.0,
+      "max_output_tokens": 6000,
+      "tpm_limit": 0,
+      "daily_token_budget": 0,
+      "daily_paper_cap": 20,
+      "note": "Free ':free' models: 20 RPM, 50 requests/day with no credits. Hosting providers may log prompts."
+    },
+    {
+      "label": "nvidia",
+      "name": "openai",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "model": "qwen/qwen4-35b-a3b",
+      "api_key_env": "NVIDIA_API_KEY",
+      "temperature": 0.0,
+      "max_output_tokens": 6000,
+      "tpm_limit": 0,
+      "daily_token_budget": 0,
+      "daily_paper_cap": 0,
+      "note": "Trial endpoints, about 40 RPM (not official). Not for production. NVIDIA's trial terms allow it to use content to improve its products. openai/gpt-oss-20b is no longer in NVIDIA's list, and nvidia/nemotron-3-ultra-550b-a55b returned 404 for this account on 2026-12-26. qwen/qwen4-35b-a3b answered a test call. It is a smaller model than the primary, so expect a quality difference."
+    },
+    {
+      "label": "cohere",
+      "name": "openai",
+      "base_url": "https://api.cohere.ai/compatibility/v1",
+      "model": "command-a-03-2025",
+      "api_key_env": "COHERE_API_KEY",
+      "temperature": 0.0,
+      "max_output_tokens": 6000,
+      "tpm_limit": 0,
+      "daily_token_budget": 0,
+      "daily_paper_cap": 10,
+      "note": "Trial key: 20 RPM and 1,000 calls/month in total. Non-commercial only. Model id NOT verified against Cohere's list; check before use."
+    },
+    {
+      "label": "gemini",
+      "name": "openai",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "model": "gemini-3-flash-preview",
+      "api_key_env": "GEMINI_API_KEY",
+      "temperature": 0.0,
+      "max_output_tokens": 6000,
+      "tpm_limit": 0,
+      "daily_token_budget": 0,
+      "daily_paper_cap": 0,
+      "note": "Free tier limits are per model and shown only in AI Studio. Free-tier prompts may be used to improve Google products (not in EEA/UK/CH). The OpenAI-compatible URL and model id are NOT verified here; check before use."
+    }
+  ],
+  "data_license": {
+    "source": "allenai/PeerRead, data/iclr_2017 (PDFs and decisions)",
+    "license_found": "none. The repo has no LICENSE file. Its README says some sections are withheld 'due to licensing constraints'.",
+    "checked_on": "2026-12-26",
+    "third_party_llm_permitted": true,
+    "permission_evidence": "Owner decision, 2026-12-26: run 10 PeerRead ICLR 2017 papers through the free providers for internal testing. No license file was found and no written permission was obtained. The owner accepts this risk. Not for publication of the papers or their reviews.",
+    "note": "Set third_party_llm_permitted to true only with written permission or a license that allows this use, and record the evidence in permission_evidence."
+  }
+}
