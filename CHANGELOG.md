@@ -3,6 +3,23 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.9.0] - 2026-12-20
+
+### Added
+- Evaluation pipeline in `evaluation/`: a stratified PeerRead ICLR 2017 sample (seed 2026), a resumable runner, and scoring. Results stay local and no accuracy is published.
+- Data-license gate: the runner refuses to send any paper to a provider until `data_license.third_party_llm_permitted` is set with a recorded reason. Check it with `python evaluation/run_eval.py --check-gate`.
+- Provider fallback for evaluation: when a provider is still rate-limited after retries, the next provider whose key is set is tried. Papers rate-limited everywhere stay pending.
+- Manual GitHub Actions workflow `Evaluation`: lint, unit tests, and the license gate before any provider is called.
+- Provider usage accounting, per-minute pacing (`PEERSIGHT_TPM_LIMIT`), and retries on HTTP 429 with `Retry-After` for OpenAI-compatible providers.
+- Security audit report (`docs/SECURITY_AUDIT.md`), a security page on the docs site, and a feature-freeze policy (`docs/FEATURE_FREEZE.md`).
+
+### Fixed
+- The local web UI refuses form posts from other websites (cross-site `Origin` or `Sec-Fetch-Site`). A malicious page could previously start reviews with the user's API keys.
+- Evaluation unit tests no longer leak fake modules into the product test run.
+
+### Changed
+- From v0.9.0, the project is in feature freeze until v1.0 (see `docs/FEATURE_FREEZE.md`).
+
 ## [0.8.0] - 2026-09-19
 
 ### Added
