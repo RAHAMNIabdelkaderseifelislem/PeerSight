@@ -43,12 +43,12 @@ docker run --rm \
 ## Web UI
 
 ```bash
-docker run --rm -p 8765:8765 \
+docker run --rm -p 127.0.0.1:8765:8765 \
   -e OLLAMA_API_URL=http://host.docker.internal:11434/api/generate \
-  peersight:1.0.0 web --host 0.0.0.0
+  peersight:1.1.0 web --host 0.0.0.0
 ```
 
-Open `http://localhost:8765/`. The server listens on all interfaces inside the container so that the published port works. Requests are still accepted only when the `Host` header is a local name, so the UI is not reachable under other host names. Do not publish the port on a public address: anyone who can reach it can send papers to your model.
+Open `http://localhost:8765/`. The example publishes the port on the host's loopback address only (`127.0.0.1`), so other machines on your network cannot reach it. The server listens on all interfaces inside the container so that the published port works. Requests are still accepted only when the `Host` header is a local name, so the UI is not reachable under other host names. Do not publish the port on a public address: anyone who can reach it can send papers to your model.
 
 ## What the image does
 

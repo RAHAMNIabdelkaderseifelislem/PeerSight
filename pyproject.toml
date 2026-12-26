@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peersight"
-version = "1.0.0" # Sync this with src/peersight/__init__.py (manual for now)
+version = "1.1.0" # Sync this with src/peersight/__init__.py (manual for now)
 authors = [
     { name="AbdElKader Seif El Islem RAHMANI", email="a.e.k426rahmani@gmail.com" },
 ]
@@ -83,6 +83,9 @@ show_missing = true
 # Define where the package source code is located
 [tool.setuptools.packages.find]
 where = ["src"]  # look in the src directory for packages
+
+[tool.setuptools.package-data]
+peersight = ["webui/*.html", "webui/*.js", "webui/*.css"]
 
 # Define the command-line script entry point
 [project.scripts]

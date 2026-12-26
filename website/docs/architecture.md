@@ -129,9 +129,9 @@ These run after the review, and none of them calls a model.
 | --- | --- | --- |
 | Command line | `peersight` | Review, batch, `letter`, `web`, and `config` subcommands. |
 | Python API | `peersight.review()` | Returns a dictionary and raises `ReviewError` on failure. See the [API](./api). |
-| Local web UI | `peersight web` | Standard library server. Binds to `127.0.0.1`, refuses requests with a non-local `Host` header, and refuses form posts from other websites. Model output is HTML-escaped. |
+| Local web app | `peersight web` | Standard library server with a JSON API and a single-page interface. Binds to `127.0.0.1`, refuses requests with a non-local `Host` header and requests from other websites, accepts only JSON writes, and shows model output as plain text. See [Web app (GUI)](./gui). |
 
-The command line and the Python API both run the same `core.generate_review()` pipeline. The web UI runs it through the Python API, so behaviour cannot drift between them.
+The command line and the Python API both run the same `core.generate_review()` pipeline. The web app runs it through the Python API, so behaviour cannot drift between them.
 
 ### 13. Configuration (`config`)
 

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeerSight</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">PeerSight <span id="version"></span></div>
+      <nav>
+        <a href="#/new" data-nav="new">New review</a>
+        <a href="#/history" data-nav="history">Reviews</a>
+      </nav>
+      <div class="sidebar-note">
+        Runs on this computer. Reviews are kept in memory for this session only and are lost when the app stops.
+      </div>
+    </aside>
+    <main id="app" aria-live="polite"></main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

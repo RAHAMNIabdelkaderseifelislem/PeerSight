@@ -7,7 +7,7 @@ sidebar_position: 6
 ```text
 peersight PAPER [options]
 peersight config            # show effective settings (keys shown as set / not set)
-peersight web [--host H] [--port P]   # local web UI, default 127.0.0.1:8765
+peersight web [--host H] [--port P]   # local web app, default 127.0.0.1:8765
 ```
 
 | Option | Purpose |
@@ -52,6 +52,6 @@ The verification pass runs on every review and needs no flag.
 
 ## Local web UI
 
-`peersight web` starts a page on `http://127.0.0.1:8765/`. Paste a paper, optionally add a venue profile, choose a provider, and get the review on the same page. Requests with a non-local Host header are refused. The UI is a skeleton: no accounts, no history, and no file upload yet.
+`peersight web` starts the local web app on `http://127.0.0.1:8765/`. Upload a paper or paste its text, add a venue profile, choose a provider, reviewers and extra checks, then read the results, the verification report, and the revision plan. See [Web app (GUI)](./gui) for the screens, what is stored, and the security model.
 
 Exit codes: `0` success, `1` generation or output failure, `2` unexpected error.

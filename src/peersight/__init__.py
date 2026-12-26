@@ -2,7 +2,7 @@
 PeerSight: AI Academic Paper Reviewer
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 from .api import ReviewError, review  # noqa: E402
 
