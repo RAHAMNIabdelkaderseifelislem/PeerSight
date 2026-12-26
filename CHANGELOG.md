@@ -3,9 +3,9 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.1.2] - 2026-12-26
 
-Hardening set for the next 1.1.1 pull request. The PyPI release 1.1.1 listed below was published before these changes.
+Hardening release. PyPI 1.1.1 was published before these changes.
 
 ### Fixed
 - `--venue-file` without `--check-references` no longer fails with `UnboundLocalError` (CLI, Python API and web app).

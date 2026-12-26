@@ -56,7 +56,7 @@ The verification pass runs on every review and needs no flag.
 
 Exit codes: `0` success, `1` generation or output failure, `2` unexpected error.
 
-## Agent loop, literature search and trace (v1.1.1 hardening)
+## Agent loop, literature search and trace (v1.1.2)
 
 These options are off by default.
 

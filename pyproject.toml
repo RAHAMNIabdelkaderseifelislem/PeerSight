@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peersight"
-version = "1.1.1" # Sync this with src/peersight/__init__.py (manual for now)
+version = "1.1.2" # Sync this with src/peersight/__init__.py (manual for now)
 authors = [
     { name="AbdElKader Seif El Islem RAHMANI", email="a.e.k426rahmani@gmail.com" },
 ]
@@ -47,7 +47,7 @@ ocr = [
     "pypdfium2>=4",
     "pytesseract>=0.3.10",
 ]
-# MCP server (v1.1.1). Needs Python 3.10+. Run with: peersight-mcp
+# MCP server (v1.1.2). Needs Python 3.10+. Run with: peersight-mcp
 mcp = [
     "mcp>=1.2,<2",
 ]
