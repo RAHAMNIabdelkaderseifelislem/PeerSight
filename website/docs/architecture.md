@@ -22,7 +22,7 @@ That split is the central design choice. It makes each run predictable in cost a
 ```text
 paper file
   │
-  ├─ 1  Ingest ................ read .txt / .pdf / .docx / .tex; detect scanned PDFs; OCR if enabled
+  ├─ 1  Ingest ................ read .txt / .pdf / .docx / .tex / .latex; detect scanned PDFs; OCR if enabled
   ├─ 2  Prepare ............... number paragraphs [¶n]; detect language; load venue profile
   ├─ 3  Extract references .... optional: find the reference section and split it into entries
   ├─ 4  Classify (model) ...... EditorAgent: academic specialty of the paper

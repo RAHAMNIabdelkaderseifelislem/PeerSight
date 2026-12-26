@@ -15,7 +15,7 @@ try:
     PYPDF_AVAILABLE = True
 except ImportError:
     PYPDF_AVAILABLE = False
-    PdfReader = None  # Placeholder
+    PdfReader = None  # type: ignore[assignment,misc]  # Placeholder
 
 # Logging is configured by the CLI (main.setup_logging), not on import.
 logger = logging.getLogger(__name__)
@@ -55,12 +55,14 @@ def read_paper_file(file_path_str: str) -> Optional[str]:
         return _read_pdf_file_content(str(file_path))
     else:
         logger.error(
-            f"Unsupported file type: '{file_extension}'. Please provide a .txt, .pdf, .docx, or .tex file."
+            f"Unsupported file type: '{file_extension}'. Please provide a .txt, .pdf, .docx, .tex, or .latex file."
         )
         return None
 
 
-def _read_text_file_content(file_path: str, encoding: str = None) -> Optional[str]:
+def _read_text_file_content(
+    file_path: str, encoding: Optional[str] = None
+) -> Optional[str]:
     """Reads the content of a text file (Helper)."""
     resolved_encoding = encoding if encoding else config.DEFAULT_ENCODING
     logger.info(
@@ -156,7 +158,9 @@ def _read_pdf_file_content(file_path: str) -> Optional[str]:
 
 
 # --- File Writing ---
-def write_text_file(file_path: str, content: str, encoding: str = None) -> bool:
+def write_text_file(
+    file_path: str, content: str, encoding: Optional[str] = None
+) -> bool:
     # ... (keep existing write_text_file function) ...
     resolved_encoding = encoding if encoding else config.DEFAULT_ENCODING
     logger.info(

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peersight"
-version = "1.1.1" # Sync this with src/peersight/__init__.py (manual for now)
+version = "1.1.2" # Sync this with src/peersight/__init__.py (manual for now)
 authors = [
     { name="AbdElKader Seif El Islem RAHMANI", email="a.e.k426rahmani@gmail.com" },
 ]
@@ -47,6 +47,10 @@ ocr = [
     "pypdfium2>=4",
     "pytesseract>=0.3.10",
 ]
+# MCP server (v1.1.2). Needs Python 3.10+. Run with: peersight-mcp
+mcp = [
+    "mcp>=1.2,<2",
+]
 # DOCX input is a core dependency since v0.6.0. Kept as an empty alias so older install commands still work.
 docx = []
 # Define dependencies needed only for testing or development
@@ -59,6 +63,8 @@ test = [
 dev = [
     # List the *actual* packages needed for dev, not the project itself
     "python-docx>=1.1",  # so the DOCX tests run
+    "types-requests",  # stubs for mypy
+    "mypy",
     "pytest",          # Directly list test deps needed for dev
     "pytest-mock",
     "pytest-cov",     # coverage gate (80%) used by CI
@@ -90,6 +96,7 @@ peersight = ["webui/*.html", "webui/*.js", "webui/*.css"]
 # Define the command-line script entry point
 [project.scripts]
 peersight = "peersight.main:run"
+peersight-mcp = "peersight.mcp_server:main"
 
 # Add configuration sections for the tools
 [tool.black]
@@ -129,3 +136,14 @@ ignore = [
 [project.urls]
 "Homepage" = "https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight"
 "Bug Tracker" = "https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/issues"
+
+# Static type checking (CI runs mypy on src/peersight).
+[tool.mypy]
+files = ["src/peersight"]
+warn_unused_ignores = true
+check_untyped_defs = true
+
+# Optional OCR packages are not installed in CI. Their absence is handled at runtime.
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "pytesseract"]
+ignore_missing_imports = true

@@ -36,6 +36,6 @@ The letter quotes each comment. If you wrote a `response` in the plan, it is use
 peersight batch ./papers --out-dir ./reviews
 ```
 
-Each supported file (`.txt`, `.pdf`, `.docx`, `.tex`) in the folder is reviewed in name order. Subfolders are skipped. A failed paper is recorded and the batch continues. `summary.csv` lists each file, its status, its recommendation, and any error.
+Each supported file (`.txt`, `.pdf`, `.docx`, `.tex`, `.latex`) in the folder is reviewed in name order. Subfolders are skipped. A failed paper is recorded and the batch continues. `summary.csv` lists each file, its status, its recommendation, and any error.
 
 With a paid provider, every paper is a separate billed request. Check the cost before a large batch.

@@ -144,6 +144,26 @@ def setup_arg_parser():
         help="Path to a venue profile (Name:, Page limit:, Anonymous:, ... lines). Adds venue requirements to the review.",
     )
     parser.add_argument(
+        "--agent-loop",
+        action="store_true",
+        help="Check each weakness against the paper with bounded tool use (off by default). "
+        "Limits: 4 steps per weakness, 20000 estimated tokens per run.",
+    )
+    parser.add_argument(
+        "--literature",
+        choices=["arxiv", "semantic_scholar"],
+        default=None,
+        help="With --agent-loop: also search this literature service. Search queries are "
+        "built from the review's weaknesses and sent over the network. Off by default.",
+    )
+    parser.add_argument(
+        "--trace-out",
+        metavar="PATH",
+        default=None,
+        help="Write a JSON-lines trace of model and tool calls (latency, tokens, status; "
+        "no paper or review text) to PATH.",
+    )
+    parser.add_argument(
         "-q",
         "--quiet",
         action="store_true",
@@ -550,6 +570,17 @@ def run():
                 print(f"Error: could not load previous plan: {e}", file=sys.stderr)
                 raise _Abort() from e
 
+        if args.literature and not args.agent_loop:
+            print("Error: --literature needs --agent-loop.", file=sys.stderr)
+            raise _Abort()
+        if args.literature:
+            print(
+                "Disclosure: with --literature, search queries built from this paper's "
+                f"weaknesses will be sent to {args.literature} over the network. "
+                "Nothing else leaves your machine for this search.",
+                file=sys.stderr,
+            )
+
         # --- Invoke Core Logic ---
         core_success, result_data = core.generate_review(
             paper_path=args.paper_path,
@@ -570,6 +601,10 @@ def run():
             related_file=args.related,
             build_plan_flag=bool(args.plan_out),
             previous_plan=previous_plan,
+            agent_loop=args.agent_loop,
+            literature_source=args.literature,
+            trace=bool(args.trace_out),
+            trace_out=args.trace_out,
         )
 
         print("-" * 30, file=sys.stderr)

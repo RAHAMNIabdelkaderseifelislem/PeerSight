@@ -5,6 +5,14 @@ from . import safety
 
 # --- Review Structure Constants ---
 REVIEW_SECTION_SUMMARY = "## Summary"
+
+# Appended to the review prompt when the provider is asked for JSON (schema.REVIEW_SCHEMA).
+STRUCTURED_OUTPUT_INSTRUCTIONS = (
+    "\n\nOutput format: return one JSON object and nothing else. It must have exactly "
+    'these keys: "summary" (string), "strengths" (string), "weaknesses" (string, '
+    'numbered items), and "recommendation" (one of: Accept, Minor Revision, Major '
+    "Revision, Reject). Do not use Markdown headings or code fences."
+)
 REVIEW_SECTION_STRENGTHS = "## Strengths"
 REVIEW_SECTION_WEAKNESSES = "## Weaknesses / Areas for Improvement"
 REVIEW_SECTION_RECOMMENDATION = "## Recommendation"

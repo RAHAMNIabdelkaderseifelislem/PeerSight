@@ -35,7 +35,7 @@ automated tools. It is not an independent penetration test.
 - **File names.** `peersight batch` builds its file list with `os.listdir` and skips subfolders. Output names come from those base names, so no path traversal is possible from folder contents.
 - **Deserialisation.** No `pickle`, no `yaml.load`, no `eval`. JSON is parsed with `json.loads` only.
 - **Prompt injection.** Covered by the v0.4 defences (untrusted-content wrapping and logging). Not re-tested in this audit.
-- **Evaluation data.** Papers are sent only to providers the owner listed, after the license gate is opened by a recorded decision (see `evaluation/README.md`).
+- **Evaluation data.** Evaluation papers are not sent to any provider while the data license gate is closed (see `evaluation/README.md`). The gate is closed, and no permission is on record.
 
 ## Limits of this audit
 

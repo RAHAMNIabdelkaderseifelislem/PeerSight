@@ -236,3 +236,143 @@ def test_reference_section_without_appendix_is_unchanged():
     paper = "Intro.\n\nReferences\n[1] Smith, J. (2020). A useful paper.\n"
     section = parser.find_reference_section(paper)
     assert "Smith, J." in section
+
+
+# ----- v1.1.2 regression: --venue-file without --check-references ------------
+
+PARSEABLE_REVIEW = """## Summary
+The paper studies a thing.
+
+## Strengths
+Clear writing.
+
+## Weaknesses
+Small sample.
+
+## Recommendation
+Minor Revision
+"""
+
+
+def _stub_llm(monkeypatch):
+    """Replaces only the model calls. The rest of the pipeline runs for real."""
+    from peersight import agent as agent_module
+
+    monkeypatch.setattr(
+        agent_module.ReviewerAgent,
+        "generate_review",
+        lambda self, *a, **k: PARSEABLE_REVIEW,
+    )
+    monkeypatch.setattr(
+        agent_module.EditorAgent,
+        "determine_paper_specialty",
+        lambda self, text: "NLP",
+    )
+
+
+def test_venue_file_without_check_references_completes(monkeypatch, tmp_path):
+    """Regression: --venue-file alone raised UnboundLocalError (checks)."""
+    from peersight import core
+
+    _stub_llm(monkeypatch)
+    paper = tmp_path / "paper.txt"
+    paper.write_text("Title\n\nBody of the paper.\n", encoding="utf-8")
+    venue = tmp_path / "venue.txt"
+    venue.write_text("Name: Workshop X\nPage limit: 6\n", encoding="utf-8")
+
+    ok, data = core.generate_review(
+        str(paper), venue_file=str(venue), check_references=False
+    )
+    assert ok is True
+    assert data["recommendation"] == "Minor Revision"
+    assert "format_report" in data
+    assert "reference_checks" not in data
+
+
+def test_venue_file_api_completes(monkeypatch, tmp_path):
+    from peersight import api
+
+    _stub_llm(monkeypatch)
+    paper = tmp_path / "paper.txt"
+    paper.write_text("Title\n\nBody of the paper.\n", encoding="utf-8")
+    venue = tmp_path / "venue.txt"
+    venue.write_text("Name: Workshop X\n", encoding="utf-8")
+
+    result = api.review(str(paper), venue_file=str(venue))
+    assert result["parsed"] is True
+    assert result["recommendation"] == "Minor Revision"
+
+
+def test_venue_file_cli_completes(monkeypatch, tmp_path, capsys):
+    import sys
+
+    from peersight import main
+
+    _stub_llm(monkeypatch)
+    paper = tmp_path / "paper.txt"
+    paper.write_text("Title\n\nBody of the paper.\n", encoding="utf-8")
+    venue = tmp_path / "venue.txt"
+    venue.write_text("Name: Workshop X\n", encoding="utf-8")
+    out = tmp_path / "review.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "peersight",
+            str(paper),
+            "--venue-file",
+            str(venue),
+            "--json",
+            "-o",
+            str(out),
+        ],
+    )
+    try:
+        main.run()
+    except SystemExit as exc:  # the CLI may exit with 0 on success
+        assert exc.code in (0, None)
+    assert out.exists()
+    assert "Minor Revision" in out.read_text(encoding="utf-8")
+
+
+def test_venue_file_web_completes(monkeypatch):
+    import threading
+    import time
+
+    from tests.test_web import as_json, call
+
+    from peersight import web
+
+    _stub_llm(monkeypatch)
+    srv = web.make_server("127.0.0.1", 0)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{srv.server_port}"
+    try:
+        status, _, raw = call(
+            base,
+            "POST",
+            "/api/reviews",
+            {
+                "text": "Body of the paper.",
+                "venue": "Name: Workshop X\n",
+                "check_references": False,
+                "provider": "ollama",
+            },
+        )
+        assert status == 202, raw
+        job_id = as_json(raw)["id"]
+        job = None
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            _, _, body = call(base, "GET", f"/api/reviews/{job_id}")
+            job = as_json(body)
+            if job["status"] in ("done", "failed"):
+                break
+            time.sleep(0.05)
+        assert job is not None
+        assert job["status"] == "done", job
+        assert job["result"]["recommendation"] == "Minor Revision"
+    finally:
+        srv.shutdown()
+        srv.server_close()

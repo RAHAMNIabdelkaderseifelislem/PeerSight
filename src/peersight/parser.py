@@ -74,7 +74,7 @@ def _extract_content_for_known_headers(
         is_header_line = _HEADER_LINE_RE.fullmatch(part_stripped) is not None
         canonical = _canonical_header(part_stripped) if is_header_line else None
 
-        if is_header_line and canonical in known_headers_set:
+        if canonical is not None and canonical in known_headers_set:
             current_known_header_key = _header_to_key(canonical)
             logger.debug(
                 f"Switched context to known header: '{canonical}' (key: {current_known_header_key})"

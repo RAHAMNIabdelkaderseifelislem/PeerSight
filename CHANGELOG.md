@@ -3,7 +3,25 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.1.2] - 2026-12-26
+
+Hardening release. PyPI 1.1.1 was published before these changes.
+
+### Fixed
+- `--venue-file` without `--check-references` no longer fails with `UnboundLocalError` (CLI, Python API and web app).
+- Long papers: the input is built from the opening section and notes for every section. Later sections are no longer cut off. If the budget cannot hold the notes, the run stops with a message.
+- Mypy errors fixed across the package; mypy now runs in CI.
+
+### Changed
+- `core.generate_review` is split into typed pipeline stages. Behaviour and return values are unchanged.
+- Reviews use structured output (JSON schema) when the provider supports it (Ollama and OpenAI-compatible). The reply is validated, and text parsing is the fallback.
+- Evaluation: the third-party LLM gate is closed in `evaluation/config.json`.
+
+### Added
+- Opt-in agent loop (`--agent-loop`): checks each weakness against the paper, then keeps, revises or drops it with the evidence used. Limits: 4 steps per weakness and 20000 estimated tokens per run.
+- Opt-in literature search (`--literature arxiv|semantic_scholar`, requires `--agent-loop`). Search queries built from the weaknesses are sent to that service. The CLI prints a disclosure first.
+- `--trace-out PATH`: JSON-lines trace of model and tool calls (latency, status, tokens when reported). No paper or review text is recorded.
+- MCP server (`peersight-mcp`, optional extra `peersight[mcp]`, Python 3.10+) with one tool, `review_paper`.
 
 ## [1.1.1] - 2026-12-26
 

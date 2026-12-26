@@ -6,6 +6,10 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 1.1.2 (2026-12-26)
+
+Hardening release: fixes, structured output, opt-in agent loop, trace, and MCP server. See the full entry in CHANGELOG.md.
+
 ## 1.1.1 (2026-12-26)
 
 - Container image published to GitHub Container Registry (`ghcr.io/rahamniabdelkaderseifelislem/peersight`) for `linux/amd64` and `linux/arm64`. See [Docker](./docker).

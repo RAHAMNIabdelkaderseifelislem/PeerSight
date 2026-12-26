@@ -297,7 +297,7 @@ class PeerSightHandler(BaseHTTPRequestHandler):
         return (
             parts.scheme == "http"
             and (parts.hostname or "") in ("127.0.0.1", "localhost", "::1")
-            and port == self.server.server_port
+            and port == getattr(self.server, "server_port", None)
         )
 
     def _guard(self, write: bool) -> bool:
@@ -505,7 +505,11 @@ class PeerSightHandler(BaseHTTPRequestHandler):
             self._error(400, str(e))
             return
         self.store.update(job_id, plan=plan)
-        self._json(200, _job_view(self.store.get(job_id)))
+        job = self.store.get(job_id)
+        if job is None:
+            self._error(404, "Review not found.")
+            return
+        self._json(200, _job_view(job))
 
     def log_message(self, format: str, *args) -> None:  # quiet by default
         logger.debug("web: " + format % args)

@@ -1,6 +1,9 @@
-# Commit Schedule (backdated history)
+# Commit Schedule (manually dated history)
 
-This file is the exact commit-to-timestamp mapping for PeerSight releases.
+> **History note.** v0.2 to v1.0 were pushed, and their pull requests opened and merged, on 26 December 2026. Commit dates before v1.0 were set manually and should not be read as a development timeline.
+
+This file is the commit-to-timestamp mapping for PeerSight releases before v1.0. It records the dates that were set on those commits. It does not describe a development timeline.
+
 Timezone: Africa/Algiers (UTC+1). Each release is tagged on its final commit, using that commit's committer timestamp.
 
 Blackout periods (no commits): January 2026, May 2026, late September 2026 through early December 2026.

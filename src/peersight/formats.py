@@ -16,7 +16,7 @@ try:
 
     DOCX_AVAILABLE = True
 except ImportError:
-    docx = None
+    docx = None  # type: ignore[assignment]
     DOCX_AVAILABLE = False
 
 

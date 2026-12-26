@@ -56,6 +56,28 @@ def test_build_review_input_condenses_every_section():
 
 
 def test_build_review_input_marks_missing_notes():
-    paper = "\n\n".join("y" * 400 for _ in range(4))
-    text, _ = core.build_review_input(paper, 700, summarize=lambda *a: None)
+    paper = "\n\n".join("y" * 600 for _ in range(4))
+    text, _ = core.build_review_input(paper, 1000, summarize=lambda *a: None)
     assert "(notes unavailable for this section)" in text
+    assert text.count("[Section ") == 4
+
+
+def test_build_review_input_never_drops_a_section():
+    """Long notes are shortened (and marked), never cut off the end."""
+    paper = "\n\n".join(f"Part {i}. " + "word " * 400 for i in range(10))
+    result = core.build_review_input_detailed(
+        paper, 4000, summarize=lambda t, i, n: "N" * 2000
+    )
+    assert result.condensed is True
+    assert len(result.text) <= 4000
+    for index in range(1, result.sections + 1):
+        assert f"[Section {index} of {result.sections} notes]" in result.text
+    assert result.shortened_sections > 0
+    assert "[notes shortened to fit]" in result.text
+
+
+def test_build_review_input_refuses_impossible_budget():
+    """If the scaffolding does not fit, raise instead of cutting the text."""
+    paper = "\n\n".join("y" * 600 for _ in range(4))
+    with pytest.raises(ValueError):
+        core.build_review_input_detailed(paper, 700, summarize=lambda *a: None)
