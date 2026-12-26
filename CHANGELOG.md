@@ -3,6 +3,19 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-04-12
+
+### Added
+- Public Python API: `peersight.review(paper_path, ...)` returns a dict, and `peersight.ReviewError` is raised on failure.
+- `peersight config` shows the effective settings. API keys are shown as set or not set, never their values.
+- `-q, --quiet` shows only errors on stderr.
+- `peersight web` starts a local web UI on 127.0.0.1 (standard library only). It refuses requests with a non-local Host header.
+- Docs: API and CLI reference updated; intro updated.
+
+### Notes
+- The web UI is a skeleton. It has no file upload, accounts, or review history.
+- The API takes file paths. There is no in-memory text entry point yet.
+
 ## [0.4.0] - 2025-12-14
 
 ### Added

@@ -6,7 +6,7 @@ Timezone: Africa/Algiers (UTC+1). Each release is tagged on its final commit, us
 Blackout periods (no commits): January 2026, May 2026, late September 2026 through early December 2026.
 Versions from v1.0 onward use real time and are never backdated.
 
-## Actual commits (v0.1.2 to v0.4.0)
+## Actual commits (v0.1.2 to v0.5.0)
 
 | Version | Commit | Author date = committer date | Subject |
 |---|---|---|---|
@@ -43,16 +43,17 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.4 | `46a58ed` | 2025-11-16T10:49:15+01:00 | fix: stop reference section at appendix boundary |
 | v0.4 | `24aeb98` | 2025-11-30T14:58:15+01:00 | feat: reference checks wired into review output |
 | v0.4 | `490d4aa` | 2025-12-14T10:05:57+01:00 | chore: bump version to 0.4 |
+| v0.4 | `fe85faa` | 2025-12-14T20:20:00+01:00 | docs: record exact commit schedule for v0.4 |
+| v0.5 | `f3e16c7` | 2026-02-07T09:29:05+01:00 | feat: public Python API |
+| v0.5 | `fb7fe9e` | 2026-02-21T14:07:16+01:00 | feat: CLI config subcommand and --quiet option |
+| v0.5 | `6d8df9c` | 2026-03-08T19:01:43+01:00 | feat: local web UI skeleton |
+| v0.5 | `88718ed` | 2026-03-28T22:05:39+01:00 | docs: API and CLI reference |
+| v0.5 | `fd5eafa` | 2026-04-12T16:08:05+01:00 | chore: bump version to 0.5 |
 
 ## Planned timestamps (not yet created)
 
 | Version | Planned timestamp | Planned subject |
 |---|---|---|
-| v0.5 | 2026-02-07T09:29:05+01:00 | feat: public Python API |
-| v0.5 | 2026-02-21T14:07:16+01:00 | feat: CLI subcommands and improved options |
-| v0.5 | 2026-03-08T19:01:43+01:00 | feat: local web UI skeleton |
-| v0.5 | 2026-03-28T22:05:39+01:00 | docs: API and CLI reference |
-| v0.5 | 2026-04-12T16:08:05+01:00 | chore: bump version to 0.5 |
 | v0.6 | 2026-06-06T22:41:26+01:00 | feat: venue fit scoring and format checks |
 | v0.6 | 2026-06-13T21:40:05+01:00 | feat: DOCX and LaTeX input |
 | v0.6 | 2026-06-21T22:33:49+01:00 | feat: OCR for scanned PDFs with clear reporting |

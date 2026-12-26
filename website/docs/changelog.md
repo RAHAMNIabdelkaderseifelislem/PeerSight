@@ -6,6 +6,12 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 0.5.0 (2026-04-12)
+
+- Public Python API: `peersight.review()` and `peersight.ReviewError`.
+- `peersight config` shows effective settings without printing keys. `-q/--quiet` added.
+- `peersight web` starts a local web UI on 127.0.0.1.
+
 ## 0.4.0 (2025-12-14)
 
 - Venue profiles with `--venue-file`. Requirements are added to the review prompt. No online venue lookup.

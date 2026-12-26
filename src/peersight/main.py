@@ -9,7 +9,7 @@ import logging
 import sys
 from typing import Any, Dict, Optional, Union  # Added Any
 
-from . import __version__, config, core, prompts, providers, utils
+from . import __version__, config, core, prompts, providers, utils, web
 
 # Define logger at module level, configure it in setup_logging
 logger = logging.getLogger(__name__)
@@ -104,6 +104,12 @@ def setup_arg_parser():
         default=None,
         metavar="PATH",
         help="Path to a venue profile (Name:, Page limit:, Anonymous:, ... lines). Adds venue requirements to the review.",
+    )
+    parser.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        help="Show only errors on stderr (overrides -v).",
     )
     parser.add_argument(
         "-v",
@@ -231,14 +237,52 @@ def handle_output(
         return False  # Output failed
 
 
+def show_config() -> str:
+    """Returns the effective settings as text. API keys are shown as set or not set, never their values."""
+
+    def mark(value: Any) -> str:
+        return "set" if value else "not set"
+
+    lines = [
+        f"PeerSight {__version__}",
+        f"Config file: {config.DOTENV_PATH or 'none (environment only)'}",
+        f"Provider: {config.LLM_PROVIDER}",
+        f"Model: {config.PEERSIGHT_MODEL or config.OLLAMA_MODEL}",
+        f"Context tokens: {config.MODEL_CONTEXT_TOKENS}",
+        f"Ollama URL: {config.OLLAMA_API_URL}",
+        f"Ollama num_ctx: {config.OLLAMA_NUM_CTX}",
+        f"Ollama timeout (s): {config.OLLAMA_TIMEOUT}",
+        f"OpenAI-compatible base URL: {config.OPENAI_BASE_URL}",
+        f"OpenAI-compatible API key: {mark(config.API_KEY)}",
+        f"Anthropic base URL: {config.ANTHROPIC_BASE_URL}",
+        f"Anthropic API key: {mark(config.ANTHROPIC_API_KEY)}",
+        f"Max output tokens (Anthropic): {config.PEERSIGHT_MAX_TOKENS}",
+    ]
+    return "\n".join(lines)
+
+
 def run():
     """Main entry point for the CLI application."""
     setup_logging()  # Configure logging first
+    if len(sys.argv) > 1 and sys.argv[1] == "config":
+        print(show_config())
+        sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] == "web":
+        web_parser = argparse.ArgumentParser(
+            prog="peersight web", description="Run the local web UI."
+        )
+        web_parser.add_argument("--host", default="127.0.0.1")
+        web_parser.add_argument("--port", type=int, default=8765)
+        web_args = web_parser.parse_args(sys.argv[2:])
+        web.serve(web_args.host, web_args.port)
+        sys.exit(0)
     exit_code = 0  # Default success exit code
     try:
         parser = setup_arg_parser()
         args = parser.parse_args()
         set_logging_level(args.verbose)  # Set level based on args
+        if args.quiet:
+            logging.getLogger().setLevel(logging.ERROR)
 
         # --- Log Initial Config ---
         logger.info("--- PeerSight CLI Initializing ---")
