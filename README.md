@@ -129,12 +129,12 @@ The full list is in the [provider guide](website/docs/providers.md).
 ## Docker
 
 ```bash
-docker pull ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.0
-docker run --rm -v "$PWD/papers:/papers" ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.0 paper.txt --json
-docker run --rm -p 127.0.0.1:8765:8765 ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.0 web --host 0.0.0.0
+docker pull ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.1
+docker run --rm -v "$PWD/papers:/papers" ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.1 paper.txt --json
+docker run --rm -p 127.0.0.1:8765:8765 ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.1 web --host 0.0.0.0
 ```
 
-The image is published by the `Docker image` workflow for each version tag, for `linux/amd64` and `linux/arm64`. To build it yourself, run `docker build -t peersight:1.1.0 .`.
+The image is published by the `Docker image` workflow for each version tag, for `linux/amd64` and `linux/arm64`. To build it yourself, run `docker build -t peersight:1.1.1 .`.
 
 The image contains no model. Point `OLLAMA_API_URL` at an Ollama server on the host, or pass a cloud provider key with `-e`. The container runs as a non-root user. The example publishes the web app on the host's loopback address only.
 
