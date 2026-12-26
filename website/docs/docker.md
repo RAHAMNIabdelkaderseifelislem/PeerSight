@@ -15,7 +15,7 @@ Each version tag is published to GitHub Container Registry for `linux/amd64` and
 docker pull ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.1
 ```
 
-Tags are `1.1.0`, `1.1`, and `latest` (latest version only).
+Tags are `1.1.1`, `1.1`, and `latest` (latest version only).
 
 ## Build
 

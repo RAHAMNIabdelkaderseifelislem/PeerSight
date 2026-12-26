@@ -172,7 +172,7 @@ The project uses stacked version branches, one pull request and one tag per vers
 
 ## Project status
 
-PeerSight is at **version 1.1.0**. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line. Changes to them go through a major version.
+PeerSight is at **version 1.1.1**. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line. Changes to them go through a major version.
 
 ## License
 
