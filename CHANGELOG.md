@@ -13,6 +13,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Docker examples publish the web app on `127.0.0.1` on the host.
 
+## [1.1.1] - 2026-12-26
+
+### Added
+- Container image published to GHCR (`ghcr.io/rahamniabdelkaderseifelislem/peersight`) on version tags. See `docs/docker.md`.
+- `SECURITY.md` (private vulnerability reporting) and `CONTRIBUTING.md`.
+
+### Notes
+- No code changes in the library. This release makes the first image publish possible.
+
 ## [1.1.0] - 2026-12-26
 
 A local web app replaces the one-page skeleton. It has a full interface for reviews, results and revision, and it is shipped with screenshots in the documentation.
