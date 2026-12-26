@@ -1,0 +1,43 @@
+name: Publish to TestPyPI
+
+# Manual only. Publishes the current commit to TestPyPI for rehearsal.
+# Uses PyPI trusted publishing (OIDC): configure a trusted publisher for
+# this repository and the "testpypi" environment on test.pypi.org.
+# No API token is stored in the repository.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build, test and publish to TestPyPI
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/peersight
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: |
+          pip install -e ".[dev]"
+          python -m pytest -q
+      - name: Build sdist and wheel
+        run: |
+          pip install build twine
+          rm -rf dist
+          python -m build
+          twine check dist/*
+      - name: Publish to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: false

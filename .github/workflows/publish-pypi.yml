@@ -1,0 +1,41 @@
+name: Publish to PyPI
+
+# Manual only. Publishes the current commit to the real PyPI index.
+# Run it from a version tag (for example v1.0.0) so the release is traceable.
+# Uses PyPI trusted publishing (OIDC): configure a trusted publisher for
+# this repository and the "pypi" environment on pypi.org.
+# No API token is stored in the repository.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build, test and publish to PyPI
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/peersight
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: |
+          pip install -e ".[dev]"
+          python -m pytest -q
+      - name: Build sdist and wheel
+        run: |
+          pip install build twine
+          rm -rf dist
+          python -m build
+          twine check dist/*
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
