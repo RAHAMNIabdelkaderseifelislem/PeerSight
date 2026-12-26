@@ -50,13 +50,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install peersight
 ```
 
-The latest PyPI release is 1.0.0, which has the command line and the Python API. The local web app (added in 1.1.0) is in the source repository and the Docker image. To install it from source:
-
-```bash
-git clone https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight.git
-cd PeerSight
-pip install .
-```
+This installs the command line, the Python API, and the local web app (`peersight web`). To work from source, see [Development](https://peersight-docs.vercel.app/development).
 
 Run a local model with [Ollama](https://ollama.com) and review a paper:
 
