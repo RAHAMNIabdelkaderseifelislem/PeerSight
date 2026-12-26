@@ -3,14 +3,26 @@
 **An AI pre-review for academic papers.** PeerSight reads a manuscript, asks a language model for a structured review, checks the review against the paper, and produces a revision plan you can work through before you submit.
 
 [![CI](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/actions/workflows/ci.yml/badge.svg)](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-peersight--docs.vercel.app-1a56db)](https://peersight-docs.vercel.app)
+[![Release](https://img.shields.io/github/v/release/RAHAMNIabdelkaderseifelislem/PeerSight?sort=semver)](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/releases)
+[![Container](https://img.shields.io/badge/container-ghcr.io-2496ed?logo=docker&logoColor=white)](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/pkgs/container/peersight)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.9%20%7C%203.12%20%7C%203.13-blue)
 
+**📖 Documentation: [peersight-docs.vercel.app](https://peersight-docs.vercel.app)**
+· [Quick start](https://peersight-docs.vercel.app/quickstart)
+· [Web app](https://peersight-docs.vercel.app/gui)
+· [Architecture](https://peersight-docs.vercel.app/architecture)
+· [Python API](https://peersight-docs.vercel.app/api)
+· [Docker](https://peersight-docs.vercel.app/docker)
+· [Changelog](https://peersight-docs.vercel.app/changelog)
+
 PeerSight is a pre-review tool, not a replacement for expert review. Its output is an automated first read to help you find weaknesses before a reviewer does.
 
-- **Documentation:** the docs site (built from `website/`) covers installation, providers, venue checks, the revision workflow, the API, and the architecture.
-- **Architecture:** see [`website/docs/architecture.md`](website/docs/architecture.md) for the pipeline, its components, and the reason for each one.
+- **Documentation:** [peersight-docs.vercel.app](https://peersight-docs.vercel.app) covers installation, providers, venue checks, the revision workflow, the web app, the API, Docker, and the architecture. The source is in [`website/`](website/).
+- **Architecture:** [peersight-docs.vercel.app/architecture](https://peersight-docs.vercel.app/architecture) explains the pipeline, each component, and why it is there.
 - **Changes:** see [CHANGELOG.md](CHANGELOG.md).
+- **Security:** see [SECURITY.md](SECURITY.md). **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
@@ -117,12 +129,14 @@ The full list is in the [provider guide](website/docs/providers.md).
 ## Docker
 
 ```bash
-docker build -t peersight:1.0.0 .
-docker run --rm -v "$PWD/papers:/papers" peersight:1.0.0 paper.txt --json
-docker run --rm -p 8765:8765 peersight:1.0.0 web --host 0.0.0.0
+docker pull ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.0
+docker run --rm -v "$PWD/papers:/papers" ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.0 paper.txt --json
+docker run --rm -p 127.0.0.1:8765:8765 ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.0 web --host 0.0.0.0
 ```
 
-The image contains no model. Point `OLLAMA_API_URL` at an Ollama server on the host, or pass a cloud provider key with `-e`. The container runs as a non-root user.
+The image is published by the `Docker image` workflow for each version tag, for `linux/amd64` and `linux/arm64`. To build it yourself, run `docker build -t peersight:1.1.0 .`.
+
+The image contains no model. Point `OLLAMA_API_URL` at an Ollama server on the host, or pass a cloud provider key with `-e`. The container runs as a non-root user. The example publishes the web app on the host's loopback address only.
 
 ## Privacy and security
 
@@ -152,7 +166,7 @@ The project uses stacked version branches, one pull request and one tag per vers
 
 ## Project status
 
-PeerSight is at **version 1.0.0**. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line. Changes to them go through a major version.
+PeerSight is at **version 1.1.0**. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line. Changes to them go through a major version.
 
 ## License
 
