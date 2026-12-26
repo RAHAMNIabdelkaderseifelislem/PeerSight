@@ -123,6 +123,7 @@ def format_strict_review_prompt(
     paper_specialty: str,
     venue_block: str = "",
     language_rule: str = "",
+    focus_block: str = "",
 ) -> str:
     """Formats the strict peer review prompt template.
 
@@ -142,6 +143,8 @@ def format_strict_review_prompt(
         if venue_block
         else ""
     )
+    if focus_block:
+        venue_section += f"{focus_block}\n\n"
     return STRICT_PEER_REVIEW_PROMPT_TEMPLATE.format(
         paper_specialty=specialty,
         summary_section_header=REVIEW_SECTION_SUMMARY,

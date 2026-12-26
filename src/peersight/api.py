@@ -28,6 +28,9 @@ def review(
     temperature: Optional[float] = None,
     venue_file: Optional[str] = None,
     check_references: bool = False,
+    reviewers: int = 1,
+    check_citations: bool = False,
+    check_novelty: bool = False,
 ) -> Dict[str, Any]:
     ok, data = core.generate_review(
         paper_path=paper_path,
@@ -36,6 +39,9 @@ def review(
         check_references=check_references,
         provider_override=provider,
         venue_file=venue_file,
+        reviewers=reviewers,
+        check_citations_flag=check_citations,
+        check_novelty_flag=check_novelty,
     )
     if not ok or data is None:
         raise ReviewError(f"Review generation failed for '{paper_path}'.")

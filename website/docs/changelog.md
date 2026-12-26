@@ -6,6 +6,12 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 0.7.0 (2026-08-22)
+
+- Multi-reviewer panel with `--reviewers 1-4` (general, methodology, significance, clarity focus).
+- Verification pass: quoted passages are checked against the paper, and cited paragraph markers must exist.
+- Citation string checks (`--check-citations`) and novelty claim listing (`--check-novelty`, `--related FILE`). Nothing is checked against an outside database.
+
 ## 0.6.0 (2026-07-11)
 
 - Venue fit and format checks (page limit for PDFs, required sections, anonymity) with `--venue-file`.

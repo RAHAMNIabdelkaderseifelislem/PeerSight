@@ -55,15 +55,15 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.6 | `d91d569` | 2026-06-28T09:43:43+01:00 | feat: Arabic and French prompt and output support |
 | v0.6 | `a59f047` | 2026-07-11T21:13:50+01:00 | chore: bump version to 0.6 |
 | v0.6 | `f3d57e1` | 2026-07-12T20:47:19+01:00 | build: make python-docx a core dependency |
+| v0.7 | `39ad3e4` | 2026-07-25T11:20:55+01:00 | feat: multi-reviewer personas (--reviewers 1-4) |
+| v0.7 | `879bf55` | 2026-08-01T09:59:41+01:00 | feat: verification pass for quotes and paragraph markers |
+| v0.7 | `af34143` | 2026-08-09T22:32:44+01:00 | feat: novelty claim listing and citation string checks |
+| v0.7 | `d737b4a` | 2026-08-22T15:23:18+01:00 | chore: bump version to 0.7 and document review checks |
 
 ## Planned timestamps (not yet created)
 
 | Version | Planned timestamp | Planned subject |
 |---|---|---|
-| v0.7 | 2026-07-25T11:20:55+01:00 | feat: multi-reviewer personas |
-| v0.7 | 2026-08-01T09:59:41+01:00 | feat: verification pass |
-| v0.7 | 2026-08-09T22:32:44+01:00 | feat: novelty and citation checks |
-| v0.7 | 2026-08-22T15:23:18+01:00 | chore: bump version to 0.7 |
 | v0.8 | 2026-09-05T22:37:01+01:00 | feat: revision plan generation |
 | v0.8 | 2026-09-06T10:30:08+01:00 | feat: re-review loop |
 | v0.8 | 2026-09-12T16:37:06+01:00 | feat: response letter generation |

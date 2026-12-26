@@ -8,6 +8,7 @@ const sidebars = {
     'quickstart',
     'providers',
     'venues',
+    'checks',
     'cli',
     'api',
     'privacy',

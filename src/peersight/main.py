@@ -106,6 +106,28 @@ def setup_arg_parser():
         help="Language for the review body text (default: detect from the paper). Section headers stay in English.",
     )
     parser.add_argument(
+        "--reviewers",
+        type=int,
+        choices=[1, 2, 3, 4],
+        default=1,
+        help="Number of reviewers in the panel, each with a different focus (default: 1). Each extra reviewer is one more LLM call.",
+    )
+    parser.add_argument(
+        "--check-citations",
+        action="store_true",
+        help="Match in-text citations with the reference list by surname and year (string match only).",
+    )
+    parser.add_argument(
+        "--check-novelty",
+        action="store_true",
+        help="List sentences that claim novelty. Claims are marked not verified.",
+    )
+    parser.add_argument(
+        "--related",
+        metavar="FILE",
+        help="File with related-work titles, one per line. Implies --check-novelty and reports title overlap.",
+    )
+    parser.add_argument(
         "--venue-file",
         default=None,
         metavar="PATH",
@@ -145,6 +167,19 @@ def set_logging_level(verbosity_level):
         logger.log(level, f"Effective logging level set to: {new_level_name}")
 
 
+def _panel_entry_text(entry: Dict[str, Any]) -> str:
+    """Formats one reviewer of a panel for the text output (v0.7)."""
+    head = f"### Reviewer: {entry.get('persona', 'unknown')}"
+    if not entry.get("parsed", False):
+        return head + "\n(output could not be parsed)\n" + entry.get("text", "")
+    return (
+        head
+        + f"\nRecommendation: {entry.get('recommendation', '')}"
+        + f"\nStrengths: {entry.get('strengths', '')}"
+        + f"\nWeaknesses: {entry.get('weaknesses', '')}"
+    )
+
+
 def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
     """Formats the parsed review dictionary back into text."""
     # ... (Keep this helper function as is) ...
@@ -159,6 +194,11 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
         review_dict.get("recommendation", ""),
     ]
     text = "\n\n".join(p.strip() for p in parts if p is not None)
+    panel = review_dict.get("panel")
+    if panel:
+        text += "\n\n## Reviewer Panel\n" + "\n\n".join(
+            _panel_entry_text(e) for e in panel
+        )
     report = review_dict.get("format_report")
     if report is not None:
         score = report.get("score")
@@ -172,6 +212,59 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
             for c in report.get("checks", [])
         ]
         text += "\n\n## Venue Format Checks\n" + score_text + "\n" + "\n".join(lines)
+    verif = review_dict.get("verification")
+    if verif is not None:
+        lines = [
+            f'- "{q["quote"][:120]}"' for q in verif.get("quotes", []) if not q["found"]
+        ]
+        summary = (
+            f"{verif.get('quotes_checked', 0)} quoted passages checked; "
+            f"{verif.get('quotes_not_found', 0)} not found word for word in the paper."
+        )
+        markers = verif.get("invalid_markers", [])
+        if markers:
+            summary += f" Cited markers outside the paper: {markers}."
+        text += (
+            "\n\n## Verification\n"
+            + summary
+            + ("\n" + "\n".join(lines) if lines else "")
+        )
+    cite = review_dict.get("citation_checks")
+    if cite is not None:
+        lines = [
+            f"- {c}: no matching reference" for c in cite.get("unmatched_citations", [])
+        ]
+        lines += [
+            f"- listed but not cited in the text: {r}"
+            for r in cite.get("uncited_references", [])
+        ]
+        text += (
+            "\n\n## Citation Checks\n"
+            + f"{cite.get('in_text_citations', 0)} in-text citations, {cite.get('references', 0)} references. "
+            + f"Method: {cite.get('method', '')}."
+            + ("\n" + "\n".join(lines) if lines else "\nNo mismatches found.")
+        )
+    nov = review_dict.get("novelty")
+    if nov is not None:
+        lines = [f"- [¶{c['marker']}] {c['sentence']}" for c in nov.get("claims", [])]
+        text += (
+            "\n\n## Novelty Checks\n"
+            + f"{nov.get('claim_status', '')}."
+            + ("\n" + "\n".join(lines) if lines else "\nNo novelty claims found.")
+        )
+        if "overlaps" in nov:
+            ov = nov["overlaps"]
+            text += (
+                f"\nRelated-work title overlap ({nov.get('related_titles_checked', 0)} titles checked): "
+                + (
+                    "\n"
+                    + "\n".join(
+                        f"- {o['related']} (similarity {o['similarity']})" for o in ov
+                    )
+                    if ov
+                    else "none above threshold"
+                )
+            )
     checks = review_dict.get("reference_checks")
     if checks is not None:
         lines = [
@@ -356,6 +449,10 @@ def run():
             provider_override=args.provider,
             venue_file=args.venue_file,
             review_language=args.review_language,
+            reviewers=args.reviewers,
+            check_citations_flag=args.check_citations,
+            check_novelty_flag=args.check_novelty,
+            related_file=args.related,
         )
 
         print("-" * 30, file=sys.stderr)
