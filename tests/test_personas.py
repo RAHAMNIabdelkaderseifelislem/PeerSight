@@ -28,7 +28,13 @@ def test_single_reviewer_output_has_no_panel(monkeypatch, tmp_path):
     calls = []
 
     def fake_generate(
-        self, paper_content, specialty, venue_block="", language_rule="", focus_block=""
+        self,
+        paper_content,
+        specialty,
+        venue_block="",
+        language_rule="",
+        focus_block="",
+        **kwargs,
     ):
         calls.append(focus_block)
         return REVIEW
@@ -49,7 +55,13 @@ def test_panel_runs_each_persona_and_records_entries(monkeypatch, tmp_path):
     calls = []
 
     def fake_generate(
-        self, paper_content, specialty, venue_block="", language_rule="", focus_block=""
+        self,
+        paper_content,
+        specialty,
+        venue_block="",
+        language_rule="",
+        focus_block="",
+        **kwargs,
     ):
         calls.append(focus_block)
         return REVIEW

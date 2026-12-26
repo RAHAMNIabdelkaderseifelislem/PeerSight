@@ -1,8 +1,8 @@
 import logging
 import re  # For more advanced cleaning if needed
-from typing import Optional
+from typing import Any, Dict, Optional
 
-from . import prompts, providers
+from . import prompts, providers, schema
 from .utils import strip_think_blocks
 
 logger = logging.getLogger(__name__)
@@ -19,11 +19,13 @@ class EditorAgent:
         api_url: Optional[str] = None,
         temperature: Optional[float] = None,
         provider: Optional[str] = None,
+        trace: Optional[Any] = None,
     ):
         self.model = model
         self.api_url = api_url
         self.temperature = temperature
         self.provider = provider
+        self.trace = trace
 
     def _clean_specialty_response(self, raw_response: str) -> str:
         """Cleans the LLM's raw response for the specialty."""
@@ -98,6 +100,8 @@ class EditorAgent:
             api_url=self.api_url,
             provider=self.provider,
             temperature=self.temperature if self.temperature is not None else 0.3,
+            trace=self.trace,
+            purpose="specialty",
         )
 
         if not raw_response:
@@ -132,6 +136,7 @@ class ReviewerAgent:
         top_k: Optional[int] = None,
         top_p: Optional[float] = None,
         provider: Optional[str] = None,
+        trace: Optional[Any] = None,
     ):
         self.model = model
         self.api_url = api_url
@@ -139,6 +144,16 @@ class ReviewerAgent:
         self.top_k = top_k
         self.top_p = top_p
         self.provider = provider
+        self.trace = trace  # trace.Trace or None
+
+    def supports_structured_output(self) -> bool:
+        """True when the configured provider can constrain output to the review schema."""
+        try:
+            return providers.get_provider(
+                self.provider, api_url=self.api_url
+            ).supports_json_schema
+        except providers.ProviderError:
+            return False
 
     def generate_review(
         self,
@@ -147,26 +162,28 @@ class ReviewerAgent:
         venue_block: str = "",
         language_rule: str = "",
         focus_block: str = "",
+        structured: bool = False,
     ) -> Optional[str]:
         """
-        Uses an LLM to generate a structured peer review.
+        Uses an LLM to generate a review.
 
-        Args:
-            paper_content: The full text content of the paper.
-            paper_specialty: The determined specialty of the paper.
+        With structured=True and a provider that supports it, the output is
+        constrained to schema.REVIEW_SCHEMA. The caller must still validate it
+        (schema.parse_structured) and fall back to text parsing if validation fails.
 
         Returns:
-            A raw string containing the structured review from the LLM, or None on failure.
+            The raw model output, or None on failure.
         """
         if not paper_content:
             logger.error("Cannot generate review without paper content.")
             return None
 
-        # Use the new strict prompt template
-        # We will modify format_strict_review_prompt later to actually use paper_specialty
+        use_schema = structured and self.supports_structured_output()
         prompt_text = prompts.format_strict_review_prompt(
             paper_content, paper_specialty, venue_block, language_rule, focus_block
         )
+        if use_schema:
+            prompt_text += prompts.STRUCTURED_OUTPUT_INSTRUCTIONS
         logger.info(f"Generating review for paper in specialty: {paper_specialty}...")
         logger.debug(f"Strict review prompt (first 500 chars): {prompt_text[:500]}...")
 
@@ -178,6 +195,9 @@ class ReviewerAgent:
             temperature=self.temperature,  # Use instance temperature
             top_k=self.top_k,
             top_p=self.top_p,
+            json_schema=schema.REVIEW_SCHEMA if use_schema else None,
+            trace=self.trace,
+            purpose="review",
         )
 
         if not raw_response:
@@ -186,6 +206,28 @@ class ReviewerAgent:
 
         # Raw response is returned; cleaning is handled by the core logic for now
         return raw_response
+
+    def decide(self, prompt: str) -> Optional[str]:
+        """Sends one agent-loop prompt. Returns the raw reply (validated by agentic.parse_decision)."""
+        use_schema = self.supports_structured_output()
+        if use_schema:
+            from . import (
+                agentic,  # local import: agentic imports this package's helpers
+            )
+
+            schema_for_call: Optional[Dict[str, Any]] = agentic.DECISION_SCHEMA
+        else:
+            schema_for_call = None
+        return providers.generate(
+            prompt=prompt,
+            model=self.model,
+            api_url=self.api_url,
+            provider=self.provider,
+            temperature=0.2,
+            json_schema=schema_for_call,
+            trace=self.trace,
+            purpose="agent_decision",
+        )
 
     def summarize_section(
         self, section_text: str, index: int, total: int
@@ -199,5 +241,7 @@ class ReviewerAgent:
             api_url=self.api_url,
             provider=self.provider,
             temperature=0.3,
+            trace=self.trace,
+            purpose="section_notes",
         )
         return notes.strip() if notes else None

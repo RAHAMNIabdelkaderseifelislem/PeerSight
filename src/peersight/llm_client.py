@@ -28,6 +28,7 @@ def query_ollama(
     num_ctx: Optional[
         int
     ] = None,  # Context window in tokens; defaults to config.OLLAMA_NUM_CTX
+    json_schema: Optional[Dict[str, Any]] = None,  # Constrains output (Ollama 'format')
 ) -> Optional[str]:
     """
     Sends a prompt to the configured Ollama API endpoint. Includes options.
@@ -75,6 +76,8 @@ def query_ollama(
         "options": {},  # Initialize options dictionary
     }
 
+    if json_schema is not None:
+        payload["format"] = json_schema
     # Always send the context window so long prompts are not silently truncated (issue #2)
     payload["options"]["num_ctx"] = resolved_num_ctx
     # Add valid options to the payload's options dict
@@ -118,8 +121,13 @@ def query_ollama(
         )
         return None
     except requests.exceptions.HTTPError as e:
-        status = e.response.status_code if e.response is not None else "unknown"
-        hint = _HTTP_ERROR_HINTS.get(status, "")
+        response = e.response
+        status = response.status_code if response is not None else "unknown"
+        hint = (
+            _HTTP_ERROR_HINTS.get(response.status_code, "")
+            if response is not None
+            else ""
+        )
         logger.error(
             f"HTTP Error {status} from Ollama at {resolved_api_url}. {hint}Details: {e}"
         )

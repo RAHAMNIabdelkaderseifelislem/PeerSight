@@ -12,7 +12,7 @@ The app has four main screens: **New review**, **Running**, **Results** (with Su
 ## Start a review
 
 1. Run `peersight web`, then open the address.
-2. Choose **Upload a file** (`.txt`, `.pdf`, `.docx`, `.tex`, up to 10 MB) or **Paste text**.
+2. Choose **Upload a file** (`.txt`, `.pdf`, `.docx`, `.tex`, `.latex`, up to 10 MB) or **Paste text**.
 3. Optionally paste a venue profile (see [Venues](./venues)).
 4. Choose a provider. `ollama` is local. `openai` and `anthropic` are cloud services, and the page warns you before you send a paper to one.
 5. Choose how many reviewers (1 to 4). With more than one, extra reviewers each take a different focus.

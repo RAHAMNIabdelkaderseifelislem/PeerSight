@@ -86,8 +86,8 @@
     "source": "allenai/PeerRead, data/iclr_2017 (PDFs and decisions)",
     "license_found": "none. The repo has no LICENSE file. Its README says some sections are withheld 'due to licensing constraints'.",
     "checked_on": "2026-12-26",
-    "third_party_llm_permitted": true,
-    "permission_evidence": "Owner decision, 2026-12-26: run 10 PeerRead ICLR 2017 papers through the free providers for internal testing. No license file was found and no written permission was obtained. The owner accepts this risk. Not for publication of the papers or their reviews.",
-    "note": "Set third_party_llm_permitted to true only with written permission or a license that allows this use, and record the evidence in permission_evidence."
+    "third_party_llm_permitted": false,
+    "permission_evidence": "",
+    "note": "Set third_party_llm_permitted to true only with written permission or a license that allows this use, and record the evidence in permission_evidence. The gate is closed. No permission is on record."
   }
 }

@@ -5,12 +5,14 @@ This document tracks the planned evolution of PeerSight from `v0.1.2` through
 version bump + changelog update, and is merged via a Pull Request before the
 next version begins (strict PR merge gate).
 
-Backdated history policy applies to `v0.1.2`–`v0.9`: every commit in those
-versions is dated inside its assigned window using `GIT_AUTHOR_DATE` /
+> **History note.** v0.2 to v1.0 were pushed, and their pull requests opened and merged, on 26 December 2026. Commit dates before v1.0 were set manually and should not be read as a development timeline.
+
+Commits for `v0.1.2`–`v0.9` were given dates set by hand, using `GIT_AUTHOR_DATE` /
 `GIT_COMMITTER_DATE`, and each release is tagged with its final commit's
-timestamp. From `v1.0` onward, no commit dates are altered and no history is
-rewritten. See [`COMMIT_SCHEDULE.md`](./COMMIT_SCHEDULE.md) for the exact
-timestamp mapping.
+timestamp. Those dates do not show when the work was done, and the windows
+below are planning windows only. From `v1.0` onward, commits carry their real
+dates. This change does not alter any commit date or rewrite any history. See [`COMMIT_SCHEDULE.md`](./COMMIT_SCHEDULE.md) for
+the exact timestamp mapping.
 
 Blackout periods (no commits): January 2026, May 2026, and late September 2026
 through early December 2026.

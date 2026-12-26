@@ -29,7 +29,7 @@ PeerSight is a pre-review tool, not a replacement for expert review. Its output 
 | Area | What it does |
 | --- | --- |
 | **Review** | Summary, strengths, weaknesses, and a recommendation (Accept, Minor Revision, Major Revision, Reject). Output as Markdown text or JSON. |
-| **Input** | `.txt`, `.pdf` (text layer), `.docx`, and `.tex`. Scanned PDFs are detected; OCR is optional. |
+| **Input** | `.txt`, `.pdf` (text layer), `.docx`, `.tex`, and `.latex`. Scanned PDFs are detected; OCR is optional. |
 | **Long papers** | Papers longer than the model's context window are condensed section by section before review. |
 | **Evidence** | Paragraphs are numbered, and the review must cite them. Citations that point outside the paper are reported. |
 | **Verification** | Quoted passages are checked against the paper (case and whitespace normalised). The check uses no model. |
@@ -165,6 +165,8 @@ python -m build && twine check dist/*      # distribution check
 The project uses stacked version branches, one pull request and one tag per version, and a strict merge gate between versions. See [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`website/docs/development.md`](website/docs/development.md).
 
 ## Project status
+
+> **History note.** v0.2 to v1.0 were pushed, and their pull requests opened and merged, on 26 December 2026. Commit dates before v1.0 were set manually and should not be read as a development timeline.
 
 PeerSight is at **version 1.1.1**. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line. Changes to them go through a major version.
 

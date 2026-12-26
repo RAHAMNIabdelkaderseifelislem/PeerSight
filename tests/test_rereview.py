@@ -41,7 +41,13 @@ def test_core_re_review_passes_context_and_compares(monkeypatch, tmp_path):
     )
 
     def fake(
-        self, paper_content, specialty, venue_block="", language_rule="", focus_block=""
+        self,
+        paper_content,
+        specialty,
+        venue_block="",
+        language_rule="",
+        focus_block="",
+        **kwargs,
     ):
         seen.append(focus_block)
         return review

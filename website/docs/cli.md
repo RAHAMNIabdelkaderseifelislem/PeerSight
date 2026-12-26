@@ -12,7 +12,7 @@ peersight web [--host H] [--port P]   # local web app, default 127.0.0.1:8765
 
 | Option | Purpose |
 | --- | --- |
-| `PAPER` | Path to a `.txt`, `.pdf`, `.docx`, or `.tex` file |
+| `PAPER` | Path to a `.txt`, `.pdf`, `.docx`, `.tex`, or `.latex` file |
 | `-o, --output FILE` | Save the review to FILE instead of printing it |
 | `--json` | Output JSON instead of text |
 | `--provider NAME` | `ollama` (default), `openai` or `anthropic`. See [Providers](./providers) |
@@ -55,3 +55,15 @@ The verification pass runs on every review and needs no flag.
 `peersight web` starts the local web app on `http://127.0.0.1:8765/`. Upload a paper or paste its text, add a venue profile, choose a provider, reviewers and extra checks, then read the results, the verification report, and the revision plan. See [Web app (GUI)](./gui) for the screens, what is stored, and the security model.
 
 Exit codes: `0` success, `1` generation or output failure, `2` unexpected error.
+
+## Agent loop, literature search and trace (v1.1.1 hardening)
+
+These options are off by default.
+
+- `--agent-loop` checks each weakness against the paper. For each one the model can search the paper, then keeps, revises or drops it and records the evidence it used. Limits: 4 steps per weakness and 20000 estimated tokens per run. A weakness that reaches a limit is kept and marked `limit_reached`.
+- `--literature arxiv` or `--literature semantic_scholar` (needs `--agent-loop`) also searches related work. **Text leaves your machine:** the search queries are built from the review's weaknesses and sent to that service over the network. The CLI prints this disclosure before the run starts. Without `--literature`, nothing is sent except to your model provider.
+- `--trace-out PATH` writes one JSON line per model or tool call: name, latency, success, and tokens when the provider reports them. It does not contain paper or review text.
+
+## MCP server
+
+Install with `pip install "peersight[mcp]"` (Python 3.10 or newer) and run `peersight-mcp`. It speaks MCP over stdio and exposes one tool, `review_paper(paper_path, agent_loop=False, literature=None)`. The tool result includes a `disclosure` field when literature search was used.

@@ -14,7 +14,7 @@ import json
 import logging
 import time
 from abc import ABC, abstractmethod
-from typing import Dict, List, Optional, Tuple, Type
+from typing import Any, Dict, List, Optional, Tuple, Type
 
 import requests
 
@@ -33,6 +33,10 @@ class ProviderError(Exception):
 
 class Provider(ABC):
     name = "base"
+    # True when generate() constrains the output to json_schema.
+    supports_json_schema = False
+    # Token counts from the last call, when the provider reports them.
+    last_usage: Optional[Dict[str, int]] = None
 
     @abstractmethod
     def generate(
@@ -44,12 +48,14 @@ class Provider(ABC):
         top_k: Optional[int] = None,
         top_p: Optional[float] = None,
         timeout: Optional[int] = None,
+        json_schema: Optional[Dict[str, Any]] = None,
     ) -> str:
         """Returns the model's text. Raises ProviderError on failure."""
 
 
 class OllamaProvider(Provider):
     name = "ollama"
+    supports_json_schema = True
 
     def __init__(self, api_url: Optional[str] = None):
         self.api_url = api_url
@@ -63,7 +69,11 @@ class OllamaProvider(Provider):
         top_k: Optional[int] = None,
         top_p: Optional[float] = None,
         timeout: Optional[int] = None,
+        json_schema: Optional[Dict[str, Any]] = None,
     ) -> str:
+        extra: Dict[str, Any] = {}
+        if json_schema is not None:
+            extra["json_schema"] = json_schema
         text = llm_client.query_ollama(
             prompt=prompt,
             model=model,
@@ -72,6 +82,7 @@ class OllamaProvider(Provider):
             top_k=top_k,
             top_p=top_p,
             timeout=timeout,
+            **extra,
         )
         if text is None:
             raise ProviderError(
@@ -123,6 +134,7 @@ def _retry_wait(response) -> float:
 
 class OpenAICompatibleProvider(Provider):
     name = "openai"
+    supports_json_schema = True
 
     def __init__(self, base_url: Optional[str] = None, api_key: Optional[str] = None):
         self.base_url = (base_url or config.OPENAI_BASE_URL).rstrip("/")
@@ -137,6 +149,7 @@ class OpenAICompatibleProvider(Provider):
         top_k: Optional[int] = None,  # Not part of the OpenAI chat API; ignored
         top_p: Optional[float] = None,
         timeout: Optional[int] = None,
+        json_schema: Optional[Dict[str, Any]] = None,
     ) -> str:
         if not self.api_key:
             raise ProviderError(
@@ -152,6 +165,15 @@ class OpenAICompatibleProvider(Provider):
             body["temperature"] = temperature
         if top_p is not None:
             body["top_p"] = top_p
+        if json_schema is not None:
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "peersight_review",
+                    "schema": json_schema,
+                    "strict": True,
+                },
+            }
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
@@ -179,9 +201,27 @@ class OpenAICompatibleProvider(Provider):
             usage = data.get("usage")
             if isinstance(usage, dict):
                 _record_usage(usage)
+                self.last_usage = {
+                    "prompt_tokens": int(usage.get("prompt_tokens", 0) or 0),
+                    "completion_tokens": int(usage.get("completion_tokens", 0) or 0),
+                }
             return str(data["choices"][0]["message"]["content"]).strip()
         except requests.exceptions.HTTPError as e:
             status = e.response.status_code if e.response is not None else None
+            if status == 400 and json_schema is not None:
+                # Some OpenAI-compatible servers reject response_format. Retry as plain text.
+                logger.warning(
+                    "Provider rejected JSON schema output; retrying as plain text."
+                )
+                return self.generate(
+                    prompt,
+                    model=model,
+                    temperature=temperature,
+                    top_k=top_k,
+                    top_p=top_p,
+                    timeout=timeout,
+                    json_schema=None,
+                )
             raise ProviderError(
                 f"HTTP {status} from {self.base_url}. Check the API key, model name and quota.",
                 status_code=status,
@@ -213,6 +253,7 @@ class AnthropicProvider(Provider):
         ] = None,  # Not sent: newer models reject mixing sampling options
         top_p: Optional[float] = None,
         timeout: Optional[int] = None,
+        json_schema: Optional[Dict[str, Any]] = None,  # not supported; ignored
     ) -> str:
         if not self.api_key:
             raise ProviderError(
@@ -248,6 +289,12 @@ class AnthropicProvider(Provider):
             text = "".join(parts).strip()
             if not text:
                 raise ProviderError("The provider returned no text.")
+            usage = data.get("usage")
+            if isinstance(usage, dict):
+                self.last_usage = {
+                    "prompt_tokens": int(usage.get("input_tokens", 0) or 0),
+                    "completion_tokens": int(usage.get("output_tokens", 0) or 0),
+                }
             return text
         except requests.exceptions.HTTPError as e:
             status = e.response.status_code if e.response is not None else None
@@ -290,10 +337,18 @@ def generate(
     top_k: Optional[int] = None,
     top_p: Optional[float] = None,
     timeout: Optional[int] = None,
+    json_schema: Optional[Dict[str, Any]] = None,
+    trace: Optional[Any] = None,
+    purpose: str = "generate",
 ) -> Optional[str]:
     """
     Generates text with the selected provider. Returns None on failure
     (the reason is logged), matching the behaviour the agents expect.
+
+    json_schema asks the provider to constrain its output. It is ignored by
+    providers without support (see Provider.supports_json_schema), and the
+    caller must validate the result. trace, when given, receives one event
+    for this call (latency, success, and tokens when reported).
     """
     try:
         selected = get_provider(provider, api_url=api_url)
@@ -307,14 +362,35 @@ def generate(
             raise ProviderError(
                 "No model set for this provider. Pass --model or set PEERSIGHT_MODEL."
             )
-        return selected.generate(
-            prompt,
-            model=model,
-            temperature=temperature,
-            top_k=top_k,
-            top_p=top_p,
-            timeout=timeout,
-        )
+        extra: Dict[str, Any] = {}
+        if json_schema is not None and selected.supports_json_schema:
+            extra["json_schema"] = json_schema
+        if trace is None:
+            return selected.generate(
+                prompt,
+                model=model,
+                temperature=temperature,
+                top_k=top_k,
+                top_p=top_p,
+                timeout=timeout,
+                **extra,
+            )
+        with trace.timed("model", f"{selected.name}:{model}") as info:
+            info["detail"] = purpose
+            text = selected.generate(
+                prompt,
+                model=model,
+                temperature=temperature,
+                top_k=top_k,
+                top_p=top_p,
+                timeout=timeout,
+                **extra,
+            )
+            usage = selected.last_usage or {}
+            info["prompt_tokens"] = usage.get("prompt_tokens")
+            info["completion_tokens"] = usage.get("completion_tokens")
+            info["ok"] = True
+            return text
     except ProviderError as e:
         logger.error(str(e))
         return None
