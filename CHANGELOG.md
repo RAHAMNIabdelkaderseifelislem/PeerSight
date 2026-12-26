@@ -5,19 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-- Container image published to GitHub Container Registry (`ghcr.io/rahamniabdelkaderseifelislem/peersight`) for `linux/amd64` and `linux/arm64`, from version tags, with a smoke test.
-- `SECURITY.md` (private vulnerability reporting) and `CONTRIBUTING.md`.
-- README badges and links to the documentation site.
-
-### Changed
-- Docker examples publish the web app on `127.0.0.1` on the host.
-
 ## [1.1.1] - 2026-12-26
 
 ### Added
 - Container image published to GHCR (`ghcr.io/rahamniabdelkaderseifelislem/peersight`) on version tags. See `docs/docker.md`.
 - `SECURITY.md` (private vulnerability reporting) and `CONTRIBUTING.md`.
+
+### Changed
+- README and install instructions point to the PyPI release, and link to the documentation site.
+- Docker examples use the 1.1.1 image and publish the web app on `127.0.0.1` on the host.
 
 ### Notes
 - No code changes in the library. This release makes the first image publish possible.

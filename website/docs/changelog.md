@@ -6,6 +6,12 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 1.1.1 (2026-12-26)
+
+- Container image published to GitHub Container Registry (`ghcr.io/rahamniabdelkaderseifelislem/peersight`) for `linux/amd64` and `linux/arm64`. See [Docker](./docker).
+- `SECURITY.md` (private vulnerability reporting) and `CONTRIBUTING.md`.
+- Install instructions point to the PyPI release. No library code changes.
+
 ## 1.1.0 (2026-12-26)
 
 - Local web app with upload, results, verification, checks, a revision editor, and a response-letter draft. See [Web app (GUI)](./gui).
