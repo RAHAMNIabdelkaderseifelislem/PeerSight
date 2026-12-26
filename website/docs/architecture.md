@@ -13,6 +13,10 @@ PeerSight is a **bounded, multi-stage pipeline with model steps**, not an open-e
 
 That split is the central design choice. It makes each run predictable in cost and time, makes the deterministic parts testable, and keeps the model's output from being the only evidence for a claim.
 
+![PeerSight architecture: preparation, model steps, deterministic verification, optional panel and revision, with the provider layer and configuration](/img/architecture.png)
+
+*Figure 1. The review pipeline. Blue boxes call a language model; green boxes are deterministic code; yellow boxes are optional or supporting. Source: `website/static/img/architecture.mmd`.*
+
 ## Pipeline
 
 ```text
