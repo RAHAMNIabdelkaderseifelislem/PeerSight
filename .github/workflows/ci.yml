@@ -46,7 +46,7 @@ jobs:
       - name: Install package with dev extras
         run: uv pip install --python .venv/bin/python -e ".[dev]"
       - name: Run tests
-        run: .venv/bin/python -m pytest -q
+        run: .venv/bin/python -m pytest -q --cov=peersight --cov-report=term
 
   build:
     name: Build and check distribution
@@ -73,3 +73,13 @@ jobs:
         with:
           name: dist
           path: dist/
+
+  docker:
+    name: Docker image builds and runs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t peersight:ci .
+      - name: Smoke test
+        run: docker run --rm peersight:ci --version
