@@ -1,0 +1,59 @@
+flowchart TD
+    IN["Paper file<br/>.txt .pdf .docx .tex"]
+
+    subgraph PREP["Preparation (no model)"]
+        direction TB
+        P1["1 Ingest and OCR<br/>detect scanned PDFs"]
+        P2["2 Paragraph markers<br/>number paragraphs [¶n]"]
+        P3["3 Reference extraction<br/>optional"]
+        P1 --> P2 --> P3
+    end
+
+    subgraph MODEL["Model steps"]
+        direction TB
+        M1["4 EditorAgent<br/>classify specialty"]
+        M2["5 Condense<br/>long papers only"]
+        M3["6 ReviewerAgent<br/>write structured review"]
+        M1 --> M2 --> M3
+    end
+
+    subgraph CHECK["Verification (no model)"]
+        direction TB
+        C1["7 Clean and parse<br/>four review sections"]
+        C2["8 Verify<br/>quotes · markers · references<br/>venue format · citations · novelty"]
+        C1 --> C2
+    end
+
+    subgraph EXTRA["Optional and output"]
+        direction TB
+        X1["9 Reviewer panel<br/>extra reviewers, distinct focus"]
+        X2["10 Revision<br/>plan · re-review · response letter"]
+        X1 --> X2
+    end
+
+    OUT["Outputs<br/>CLI · Python API · batch · web UI"]
+
+    PROV["Provider layer<br/>OpenAI-compatible endpoints<br/>retries · rate pacing · usage log · fallback chain"]
+    CFG["Configuration<br/>environment variables · CLI flags"]
+
+    IN --> P1
+    P3 --> M1
+    P3 -- "short paper" --> M3
+    M2 --> M3
+    M3 --> C1
+    C2 --> X1
+    X2 --> OUT
+
+    M1 -.-> PROV
+    M2 -.-> PROV
+    M3 -.-> PROV
+    X1 -.-> PROV
+    CFG -.-> PREP
+    CFG -.-> PROV
+
+    classDef model fill:#e8f0fe,stroke:#1a73e8,color:#0b2e6b
+    classDef det fill:#e6f4ea,stroke:#137333,color:#0b3d1c
+    classDef support fill:#fef7e0,stroke:#b06000,color:#5c3b00
+    class M1,M2,M3,X1 model
+    class P1,P2,P3,C1,C2,X2 det
+    class PROV,CFG support
