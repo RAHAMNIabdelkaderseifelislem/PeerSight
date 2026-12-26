@@ -83,6 +83,8 @@ First stable release. The public API (`peersight.review`, `peersight.ReviewError
 - The Python API is unchanged in this version.
 - Batch runs with a paid provider cost money per paper. The default provider is local.
 
+## [0.7.0] - 2026-08-22
+
 ### Added
 - Multi-reviewer panel with `--reviewers 1-4`. Each reviewer has a focus (general, methodology, significance, clarity). Each extra reviewer is one more LLM call. The default is one reviewer, as before.
 - Verification pass (no LLM call). Quoted passages of 12+ characters must appear word for word in the paper, and cited `[¶n]` markers must exist. The report lists quotes that were not found.
@@ -94,6 +96,8 @@ First stable release. The public API (`peersight.review`, `peersight.ReviewError
 ### Notes
 - No literature search or database lookup is run. Novelty and citation output says so.
 
+
+## [0.6.0] - 2026-07-11
 
 ### Added
 - Venue fit and format checks, shown with `--venue-file`: page limit (for PDFs), required sections, and anonymity (emails or author lines). Each check is pass, fail, or unknown. Citation style is always unknown in this version.
