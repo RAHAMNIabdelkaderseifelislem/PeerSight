@@ -61,6 +61,7 @@ dev = [
     "python-docx>=1.1",  # so the DOCX tests run
     "pytest",          # Directly list test deps needed for dev
     "pytest-mock",
+    "pytest-cov",     # coverage gate (80%) used by CI
     "build",          # Add the build tool
     # Add other dev tools like linters later (e.g., "black", "ruff")
     "black",
