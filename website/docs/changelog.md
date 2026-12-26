@@ -6,6 +6,11 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 0.8.0 (2026-09-19)
+
+- Revision plans (`--plan-out`), a re-review loop (`--previous-plan`), and response-letter drafts (`peersight letter`). The letter leaves placeholders for changes the author must describe.
+- Batch review of a folder (`peersight batch`), with a summary CSV. One failed paper does not stop the batch.
+
 ## 0.7.0 (2026-08-22)
 
 - Multi-reviewer panel with `--reviewers 1-4` (general, methodology, significance, clarity focus).

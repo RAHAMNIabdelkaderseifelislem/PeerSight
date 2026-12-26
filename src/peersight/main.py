@@ -9,7 +9,7 @@ import logging
 import sys
 from typing import Any, Dict, Optional, Union  # Added Any
 
-from . import __version__, config, core, prompts, providers, utils, web
+from . import __version__, config, core, prompts, providers, revision, utils, web
 
 # Define logger at module level, configure it in setup_logging
 logger = logging.getLogger(__name__)
@@ -128,6 +128,16 @@ def setup_arg_parser():
         help="File with related-work titles, one per line. Implies --check-novelty and reports title overlap.",
     )
     parser.add_argument(
+        "--plan-out",
+        metavar="FILE",
+        help="Save a revision plan (JSON) built from the weaknesses. Edit it, then pass it to --previous-plan in a later round.",
+    )
+    parser.add_argument(
+        "--previous-plan",
+        metavar="FILE",
+        help="Re-review a revised paper using the revision plan saved from an earlier round (see --plan-out).",
+    )
+    parser.add_argument(
         "--venue-file",
         default=None,
         metavar="PATH",
@@ -212,6 +222,15 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
             for c in report.get("checks", [])
         ]
         text += "\n\n## Venue Format Checks\n" + score_text + "\n" + "\n".join(lines)
+    rr = review_dict.get("re_review")
+    if rr is not None:
+        changed = "changed" if rr.get("recommendation_changed") else "unchanged"
+        text += (
+            "\n\n## Re-review\n"
+            + f"Previous recommendation: {rr.get('previous_recommendation') or 'none'}. "
+            + f"New recommendation: {rr.get('new_recommendation') or 'none'} ({changed}). "
+            + f"{rr.get('note', '')}"
+        )
     verif = review_dict.get("verification")
     if verif is not None:
         lines = [
@@ -379,6 +398,87 @@ def run():
     if len(sys.argv) > 1 and sys.argv[1] == "config":
         print(show_config())
         sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] == "batch":
+        batch_parser = argparse.ArgumentParser(
+            prog="peersight batch",
+            description="Review every supported paper in a folder (not subfolders).",
+        )
+        batch_parser.add_argument(
+            "input_dir", help="Folder with .txt, .pdf, .docx, or .tex papers"
+        )
+        batch_parser.add_argument(
+            "--out-dir", required=True, help="Folder for the reviews and summary.csv"
+        )
+        batch_parser.add_argument(
+            "--json", action="store_true", help="Write JSON instead of text"
+        )
+        batch_parser.add_argument(
+            "--provider", choices=["ollama", "openai", "anthropic"], default=None
+        )
+        batch_parser.add_argument("--model", default=None)
+        batch_parser.add_argument(
+            "--reviewers", type=int, choices=[1, 2, 3, 4], default=1
+        )
+        batch_parser.add_argument("--venue-file", default=None)
+        batch_parser.add_argument("--check-references", action="store_true")
+        batch_parser.add_argument("-q", "--quiet", action="store_true")
+        batch_args = batch_parser.parse_args(sys.argv[2:])
+        if batch_args.quiet:
+            logging.getLogger().setLevel(logging.ERROR)
+        from . import batch as batch_module
+
+        try:
+            rows = batch_module.run_batch(
+                batch_args.input_dir,
+                batch_args.out_dir,
+                as_json=batch_args.json,
+                review_fn=core.generate_review,
+                review_kwargs={
+                    "provider_override": batch_args.provider,
+                    "model_override": batch_args.model,
+                    "reviewers": batch_args.reviewers,
+                    "venue_file": batch_args.venue_file,
+                    "check_references": batch_args.check_references,
+                },
+            )
+        except ValueError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            sys.exit(1)
+        if not rows:
+            print("No supported papers found in that folder.", file=sys.stderr)
+            sys.exit(1)
+        ok_count = sum(1 for r in rows if r["status"] == "ok")
+        print(
+            f"Batch finished: {ok_count} ok, {len(rows) - ok_count} failed. Summary: {batch_args.out_dir}/summary.csv"
+        )
+        sys.exit(0 if ok_count == len(rows) else 1)
+    if len(sys.argv) > 1 and sys.argv[1] == "letter":
+        letter_parser = argparse.ArgumentParser(
+            prog="peersight letter",
+            description="Build a response-to-reviewers draft from a revision plan.",
+        )
+        letter_parser.add_argument("plan", help="Revision plan JSON (from --plan-out)")
+        letter_parser.add_argument(
+            "-o", "--output", help="Write the letter to this file"
+        )
+        letter_parser.add_argument(
+            "--title", default="", help="Paper title for the letter"
+        )
+        letter_args = letter_parser.parse_args(sys.argv[2:])
+        try:
+            plan = revision.load_plan(letter_args.plan)
+        except (OSError, ValueError) as e:
+            print(f"Error: could not load plan: {e}", file=sys.stderr)
+            sys.exit(1)
+        letter = revision.response_letter(plan, letter_args.title)
+        if letter_args.output:
+            if not utils.write_text_file(letter_args.output, letter):
+                print(f"Error: could not write {letter_args.output}", file=sys.stderr)
+                sys.exit(1)
+            print(f"Response letter saved to: {letter_args.output}", file=sys.stderr)
+        else:
+            print(letter)
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "web":
         web_parser = argparse.ArgumentParser(
             prog="peersight web", description="Run the local web UI."
@@ -435,6 +535,17 @@ def run():
 
         print("-" * 30, file=sys.stderr)
 
+        previous_plan = None
+        if args.previous_plan:
+            try:
+                previous_plan = revision.load_plan(args.previous_plan)
+            except (OSError, ValueError) as e:
+                logger.error(
+                    f"Could not load previous plan '{args.previous_plan}': {e}"
+                )
+                print(f"Error: could not load previous plan: {e}", file=sys.stderr)
+                sys.exit(1)
+
         # --- Invoke Core Logic ---
         core_success, result_data = core.generate_review(
             paper_path=args.paper_path,
@@ -453,11 +564,20 @@ def run():
             check_citations_flag=args.check_citations,
             check_novelty_flag=args.check_novelty,
             related_file=args.related,
+            build_plan_flag=bool(args.plan_out),
+            previous_plan=previous_plan,
         )
 
         print("-" * 30, file=sys.stderr)
 
         # --- Handle Output ---
+        if core_success and args.plan_out and isinstance(result_data, dict):
+            try:
+                revision.save_plan(result_data["revision_plan"], args.plan_out)
+                print(f"Revision plan saved to: {args.plan_out}", file=sys.stderr)
+            except OSError as e:
+                logger.error(f"Could not save revision plan: {e}")
+                print(f"Error: could not save revision plan: {e}", file=sys.stderr)
         if core_success:
             logger.info("Core review generation successful.")
             output_success = handle_output(result_data, args.output, args.json)

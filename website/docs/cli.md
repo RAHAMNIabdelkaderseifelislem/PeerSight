@@ -41,6 +41,15 @@ Papers longer than one prompt are condensed section by section first. See [Long 
 
 The verification pass runs on every review and needs no flag.
 
+## Revision workflow (v0.8)
+
+| Command or flag | What it does |
+|---|---|
+| `--plan-out plan.json` | Save a revision plan: one item per weakness (W1, W2, ...). |
+| `--previous-plan plan.json` | Re-review a revised paper with the earlier comments as context. |
+| `peersight letter plan.json [-o letter.md] [--title T]` | Build a response-to-reviewers draft. |
+| `peersight batch DIR --out-dir OUT [--json] [--reviewers N] [--venue-file F]` | Review every supported paper in DIR (not subfolders). Writes `summary.csv`. |
+
 ## Local web UI
 
 `peersight web` starts a page on `http://127.0.0.1:8765/`. Paste a paper, optionally add a venue profile, choose a provider, and get the review on the same page. Requests with a non-local Host header are refused. The UI is a skeleton: no accounts, no history, and no file upload yet.

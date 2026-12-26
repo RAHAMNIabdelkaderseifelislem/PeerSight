@@ -3,7 +3,17 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.7.0] - 2026-08-22
+## [0.8.0] - 2026-09-19
+
+### Added
+- Revision plan: `--plan-out plan.json` saves one numbered item (W1, W2, ...) per weakness, with a status for the author to set.
+- Re-review loop: `--previous-plan plan.json` reviews a revised paper with the earlier comments as context (quoted as data). The output compares the recommendation with the previous round. Whether each point is resolved is not judged automatically.
+- Response letter: `peersight letter plan.json -o letter.md` builds a response-to-reviewers draft. It quotes each comment and leaves a placeholder wherever the author must describe the change. It never invents a change.
+- Batch review: `peersight batch DIR --out-dir OUT` reviews each supported paper in a folder, continues after failures, and writes `summary.csv`.
+
+### Notes
+- The Python API is unchanged in this version.
+- Batch runs with a paid provider cost money per paper. The default provider is local.
 
 ### Added
 - Multi-reviewer panel with `--reviewers 1-4`. Each reviewer has a focus (general, methodology, significance, clarity). Each extra reviewer is one more LLM call. The default is one reviewer, as before.
