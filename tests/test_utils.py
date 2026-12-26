@@ -25,20 +25,19 @@ def temp_test_dir(tmp_path):
     return test_dir
 
 
-# --- Tests for read_text_file ---
-# ... (keep existing tests for read_text_file) ...
+# --- Tests for read_paper_file / _read_text_file_content ---
 def test_read_text_file_success(temp_test_dir):
     file_path = temp_test_dir / "test_read.txt"
     expected_content = "This is a test file.\nWith multiple lines."
     with open(file_path, "w", encoding=config.DEFAULT_ENCODING) as f:
         f.write(expected_content)
-    content = utils.read_text_file(str(file_path))
+    content = utils.read_paper_file(str(file_path))
     assert content is not None and content == expected_content
 
 
 def test_read_text_file_not_found(temp_test_dir):
     file_path = temp_test_dir / "non_existent.txt"
-    content = utils.read_text_file(str(file_path))
+    content = utils.read_paper_file(str(file_path))
     assert content is None
 
 
@@ -48,7 +47,7 @@ def test_read_text_file_different_encoding_success(temp_test_dir):
     test_encoding = "latin-1"
     with open(file_path, "w", encoding=test_encoding) as f:
         f.write(expected_content)
-    content = utils.read_text_file(str(file_path), encoding=test_encoding)
+    content = utils._read_text_file_content(str(file_path), encoding=test_encoding)
     assert content is not None and content == expected_content
 
 
@@ -59,7 +58,7 @@ def test_read_text_file_wrong_encoding_fails(temp_test_dir):
     read_encoding = "ascii"
     with open(file_path, "w", encoding=write_encoding) as f:
         f.write(content_to_write)
-    content = utils.read_text_file(str(file_path), encoding=read_encoding)
+    content = utils._read_text_file_content(str(file_path), encoding=read_encoding)
     assert content is None
 
 

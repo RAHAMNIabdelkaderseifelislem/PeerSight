@@ -1,0 +1,40 @@
+name: Release
+
+# Runs when a version tag (e.g. v0.1.2) is pushed.
+# Builds the distribution and attaches it to a GitHub Release.
+# It does NOT publish to PyPI; that step is intentionally not automated yet.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and create GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests before releasing
+        run: |
+          pip install -e ".[dev]"
+          python -m pytest -q
+      - name: Build sdist and wheel
+        run: |
+          pip install build twine
+          python -m build
+          twine check dist/*
+      - name: Create GitHub Release with artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "PeerSight ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag
