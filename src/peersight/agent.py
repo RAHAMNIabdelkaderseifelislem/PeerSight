@@ -141,7 +141,7 @@ class ReviewerAgent:
         self.provider = provider
 
     def generate_review(
-        self, paper_content: str, paper_specialty: str
+        self, paper_content: str, paper_specialty: str, venue_block: str = ""
     ) -> Optional[str]:
         """
         Uses an LLM to generate a structured peer review.
@@ -160,7 +160,7 @@ class ReviewerAgent:
         # Use the new strict prompt template
         # We will modify format_strict_review_prompt later to actually use paper_specialty
         prompt_text = prompts.format_strict_review_prompt(
-            paper_content, paper_specialty
+            paper_content, paper_specialty, venue_block
         )
         logger.info(f"Generating review for paper in specialty: {paper_specialty}...")
         logger.debug(f"Strict review prompt (first 500 chars): {prompt_text[:500]}...")

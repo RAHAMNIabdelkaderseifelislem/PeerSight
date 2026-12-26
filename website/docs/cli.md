@@ -19,7 +19,8 @@ peersight PAPER [options]
 | `-t, --temperature X` | Sampling temperature |
 | `--top-k N`, `--top-p X` | Sampling options |
 | `--search`, `--search-engine NAME` | Open a browser search for the paper title |
-| `--check-references` | Extract references (experimental; not yet checked) |
+| `--check-references` | Extract references and check their structure (year, author, DOI). Does not verify that works exist |
+| `--venue-file PATH` | Add a venue profile's requirements to the review. See [Venues](./venues) |
 | `-v`, `-vv` | Progress output, then debug output |
 | `--version` | Print the version |
 

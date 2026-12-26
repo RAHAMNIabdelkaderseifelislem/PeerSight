@@ -210,3 +210,29 @@ def test_default_verbosity_is_quiet():
     main.set_logging_level(2)
     assert logging.getLogger().getEffectiveLevel() == logging.DEBUG
     main.set_logging_level(0)
+
+
+def test_reference_section_stops_at_appendix_heading():
+    """References must not absorb an appendix (issue #18)."""
+    from peersight import parser
+
+    paper = (
+        "Intro text.\n\nReferences\n"
+        "[1] Smith, J. (2020). A useful paper. Journal of Things, 1(2), 3-4.\n"
+        "[2] Doe, A. (2019). Another paper. Proceedings of Stuff.\n\n"
+        "Appendix A\n"
+        "Proof details that are not references.\n"
+    )
+    section = parser.find_reference_section(paper)
+    assert section is not None
+    assert "Proof details" not in section
+    refs = parser.extract_references_from_text(section)
+    assert len(refs) == 2
+
+
+def test_reference_section_without_appendix_is_unchanged():
+    from peersight import parser
+
+    paper = "Intro.\n\nReferences\n[1] Smith, J. (2020). A useful paper.\n"
+    section = parser.find_reference_section(paper)
+    assert "Smith, J." in section

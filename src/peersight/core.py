@@ -2,7 +2,17 @@ import json
 import logging
 from typing import Callable, Dict, List, Optional, Tuple, Union  # For type hints
 
-from . import agent, budget, chunking, config, parser, utils
+from . import (
+    agent,
+    budget,
+    chunking,
+    config,
+    evidence,
+    parser,
+    reference_checks,
+    utils,
+    venues,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +74,7 @@ def generate_review(
     search_engine: str = "google_scholar",  # Default search engine
     check_references: bool = False,  # New flag
     provider_override: Optional[str] = None,  # "ollama" (default) or "openai"
+    venue_file: Optional[str] = None,  # Path to a venue profile (v0.4)
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -112,7 +123,6 @@ def generate_review(
             logger.warning(
                 "Could not find a reference section to extract references from."
             )
-        # For now, we just log them. In the next commit, we'll search them.
         if extracted_references:
             logger.info(
                 f"Extracted {len(extracted_references)} references. First few: {extracted_references[:3]}"
@@ -176,10 +186,20 @@ def generate_review(
         top_p=top_p_override,
         provider=provider_override,
     )
+    venue_block = ""
+    if venue_file:
+        try:
+            venue_block = venues.venue_prompt_block(venues.load_venue_file(venue_file))
+        except (OSError, ValueError) as e:
+            logger.error(f"Could not load venue profile '{venue_file}': {e}")
+            return False, None
+    # Number paragraphs so the review can cite them as evidence (v0.4)
+    numbered_paper = evidence.number_paragraphs(paper_content)
+    paragraph_count = evidence.count_paragraphs(paper_content)
     # Long papers are condensed section by section so they fit the context window (issue #3)
     max_chars = budget.paper_char_budget(config.MODEL_CONTEXT_TOKENS)
     review_input, was_condensed = build_review_input(
-        paper_content,
+        numbered_paper,
         max_chars,
         summarize=lambda text, i, n: reviewer_agent.summarize_section(text, i, n),
     )
@@ -188,7 +208,7 @@ def generate_review(
 
     # Call the ReviewerAgent's generate_review method
     raw_review_output = reviewer_agent.generate_review(
-        review_input, determined_specialty
+        review_input, determined_specialty, venue_block
     )
 
     if not raw_review_output:
@@ -203,6 +223,14 @@ def generate_review(
         return False, None
     logger.info("Cleaned LLM review response successfully.")
 
+    invalid_markers = evidence.find_invalid_markers(
+        cleaned_review_text, paragraph_count
+    )
+    if invalid_markers:
+        logger.warning(
+            f"Review cites paragraph markers that are not in the paper: {invalid_markers}"
+        )
+
     # 5. Parse Cleaned Text (remains the same)
     parsed_review = parser.parse_review_text(cleaned_review_text)
     if parsed_review is None:
@@ -211,6 +239,12 @@ def generate_review(
         )
         return True, cleaned_review_text
     else:
+        if check_references:
+            checks = reference_checks.check_references(extracted_references)
+            parsed_review["reference_checks"] = [c.to_dict() for c in checks]
+            logger.info(
+                f"Reference structure check: {reference_checks.summarize(checks)}"
+            )
         logger.info("Successfully parsed review into structured data.")
         logger.debug(f"Parsed Review Data:\n{json.dumps(parsed_review, indent=2)}")
         return True, parsed_review

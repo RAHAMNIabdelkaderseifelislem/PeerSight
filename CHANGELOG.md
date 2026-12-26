@@ -3,6 +3,17 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2025-12-14
+
+### Added
+- Venue profiles: `--venue-file PATH` reads a plain `Key: value` profile (name, page limit, anonymous, citation style, required sections, notes). The requirements are added to the review prompt. Open-API venue lookup is not included.
+- Evidence links: paragraphs are numbered `[¶n]` before review. The reviewer cites them, and the output is checked for markers that are not in the paper.
+- Prompt-injection defences: paper text is wrapped in tags with a random per-review token, our own section markers are removed from the paper, and suspicious phrases are logged. These reduce the risk; they do not guarantee the model ignores injected text.
+- Reference checks (`--check-references`): references are checked for structure (year, author, DOI syntax) and reported in the output. Existence is not verified; no bibliographic lookup is done.
+
+### Fixed
+- The reference section stops at an appendix heading instead of absorbing the appendix.
+
 ## [0.3.0] - 2025-09-21
 
 ### Added

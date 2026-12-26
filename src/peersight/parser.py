@@ -182,6 +182,14 @@ def parse_review_text(review_text: str) -> Optional[Dict[str, str]]:
     return parsed_data
 
 
+# A short line that starts an appendix or supplementary section, such as
+# "Appendix A", "## Appendices", or "Supplementary Material".
+_APPENDIX_BOUNDARY_RE = re.compile(
+    r"^[ \t]*(?:#{1,6}[ \t]*)?(?:appendix|appendices|supplementary (?:material|materials|information))\b[^\n]{0,60}$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
 def find_reference_section(paper_content: str) -> Optional[str]:
     """
     Attempts to find the 'References' or 'Bibliography' section of a paper.
@@ -203,8 +211,12 @@ def find_reference_section(paper_content: str) -> Optional[str]:
         logger.warning("Could not find a standard reference section header.")
         return None
 
-    # Get text after the found header
+    # Get text after the found header, stopping at an appendix heading (v0.4).
     reference_section_text = paper_content[match.end() :]
+    boundary = _APPENDIX_BOUNDARY_RE.search(reference_section_text)
+    if boundary:
+        reference_section_text = reference_section_text[: boundary.start()]
+        logger.debug("Reference section ends at an appendix heading.")
     logger.info(f"Found potential reference section starting with: '{match.group(1)}'")
 
     # Optional: Try to find the end of the reference section (e.g., start of Appendix, or just take N chars)

@@ -6,7 +6,7 @@ Timezone: Africa/Algiers (UTC+1). Each release is tagged on its final commit, us
 Blackout periods (no commits): January 2026, May 2026, late September 2026 through early December 2026.
 Versions from v1.0 onward use real time and are never backdated.
 
-## Actual commits (v0.1.2 and v0.2.0)
+## Actual commits (v0.1.2 to v0.4.0)
 
 | Version | Commit | Author date = committer date | Subject |
 |---|---|---|---|
@@ -30,23 +30,24 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.2.0 | `b8b7d35` | 2025-08-03T10:02:57+01:00 | chore: add MIT license and quiet default logging |
 | v0.2.0 | `2f1669b` | 2025-08-09T09:04:27+01:00 | chore: add changelog and bump version to 0.2.0 |
 | v0.2.0 | last commit on `release/v0.2` | 2025-08-09T20:15:00+01:00 | docs: add Docusaurus site (install, quickstart, providers, venues, CLI, API, privacy, changelog) |
-
-## Planned timestamps (not yet created)
-
-| Version | Planned timestamp | Planned subject |
-|---|---|---|
 | v0.3 | `8b92bdd` | 2025-08-16T14:06:49+01:00 | feat: set num_ctx and add token budget |
 | v0.3 | `e3c9ea6` | 2025-08-23T15:09:37+01:00 | feat: split long papers into chunks and merge reviews |
 | v0.3 | `6f89d99` | 2025-08-30T11:12:08+01:00 | feat: provider abstraction (Ollama, OpenAI-compatible) |
 | v0.3 | `89da418` | 2025-09-07T15:24:15+01:00 | feat: cloud API provider adapters |
 | v0.3 | `1f9e43e` | 2025-09-14T11:51:27+01:00 | docs: document providers and long-paper behaviour |
 | v0.3 | `f023e37` | 2025-09-21T19:09:21+01:00 | chore: bump version to 0.3 |
-| v0.4 | 2025-10-04T09:46:20+01:00 | feat: venue profiles from pasted text and open APIs |
-| v0.4 | 2025-10-18T21:38:18+01:00 | feat: prompt builder with evidence links |
-| v0.4 | 2025-11-01T21:49:21+01:00 | feat: prompt-injection delimiters and tests |
-| v0.4 | 2025-11-16T10:49:15+01:00 | fix: stop reference section at appendix boundary |
-| v0.4 | 2025-11-30T14:58:15+01:00 | feat: reference checks wired into review output |
-| v0.4 | 2025-12-14T10:05:57+01:00 | chore: bump version to 0.4 |
+| v0.3 | `f9b4195` | 2025-09-21T20:20:00+01:00 | docs: record exact commit schedule for v0.3 |
+| v0.4 | `a35220c` | 2025-10-04T09:46:20+01:00 | feat: venue profiles from pasted text (--venue-file) |
+| v0.4 | `863a896` | 2025-10-18T21:38:18+01:00 | feat: prompt builder with evidence links |
+| v0.4 | `ed1a44d` | 2025-11-01T21:49:21+01:00 | feat: prompt-injection delimiters and tests |
+| v0.4 | `46a58ed` | 2025-11-16T10:49:15+01:00 | fix: stop reference section at appendix boundary |
+| v0.4 | `24aeb98` | 2025-11-30T14:58:15+01:00 | feat: reference checks wired into review output |
+| v0.4 | `490d4aa` | 2025-12-14T10:05:57+01:00 | chore: bump version to 0.4 |
+
+## Planned timestamps (not yet created)
+
+| Version | Planned timestamp | Planned subject |
+|---|---|---|
 | v0.5 | 2026-02-07T09:29:05+01:00 | feat: public Python API |
 | v0.5 | 2026-02-21T14:07:16+01:00 | feat: CLI subcommands and improved options |
 | v0.5 | 2026-03-08T19:01:43+01:00 | feat: local web UI skeleton |
@@ -70,10 +71,4 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.9 | 2026-12-13T09:59:07+01:00 | fix: security audit findings |
 | v0.9 | 2026-12-19T19:46:43+01:00 | docs: feature freeze and release notes |
 | v0.9 | 2026-12-20T20:49:17+01:00 | chore: bump version to 0.9 |
-
-## Release tags
-
-| Tag | Commit | Tag timestamp (committer date of commit) | Status |
-|---|---|---|---|
 | v0.1.2 | `e271bab` | 2025-06-29T22:40:00+01:00 | tagged; PR #23 open |
-| v0.2.0 | `3c51e6a` | 2025-08-09T21:05:00+01:00 | tagged; PR #24 open (stacked on release/v0.1.2) |
