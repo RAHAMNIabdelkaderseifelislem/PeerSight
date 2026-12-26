@@ -1,0 +1,41 @@
+paper_id,split,decision,title,pdf
+iclr2017-304,train,accept,Making Neural Programming Architectures Generalize via Recursion,data/iclr_2017/train/pdfs/304.pdf
+iclr2017-329,train,accept,Improving Generative Adversarial Networks with Denoising Feature Matching,data/iclr_2017/train/pdfs/329.pdf
+iclr2017-335,train,accept,An Information-Theoretic Framework for Fast and Robust Unsupervised Learning via Neural Population Infomax,data/iclr_2017/train/pdfs/335.pdf
+iclr2017-340,dev,accept,Unsupervised Cross-Domain Image Generation,data/iclr_2017/dev/pdfs/340.pdf
+iclr2017-372,train,accept,Learning to Remember Rare Events,data/iclr_2017/train/pdfs/372.pdf
+iclr2017-376,train,accept,Capacity and Trainability in Recurrent Neural Networks,data/iclr_2017/train/pdfs/376.pdf
+iclr2017-399,train,accept,Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer,data/iclr_2017/train/pdfs/399.pdf
+iclr2017-430,train,accept,Latent Sequence Decompositions,data/iclr_2017/train/pdfs/430.pdf
+iclr2017-435,train,accept,SGDR: Stochastic Gradient Descent with Warm Restarts,data/iclr_2017/train/pdfs/435.pdf
+iclr2017-448,dev,accept,Deep Information Propagation,data/iclr_2017/dev/pdfs/448.pdf
+iclr2017-451,train,accept,Topology and Geometry of Half-Rectified Network Optimization,data/iclr_2017/train/pdfs/451.pdf
+iclr2017-455,train,accept,Energy-based Generative Adversarial Networks,data/iclr_2017/train/pdfs/455.pdf
+iclr2017-464,train,accept,Learning to Compose Words into Sentences with Reinforcement Learning,data/iclr_2017/train/pdfs/464.pdf
+iclr2017-466,train,accept,Identity Matters in Deep Learning,data/iclr_2017/train/pdfs/466.pdf
+iclr2017-470,train,accept,Stick-Breaking Variational Autoencoders,data/iclr_2017/train/pdfs/470.pdf
+iclr2017-474,train,accept,Towards Deep Interpretability (MUS-ROVER II): Learning Hierarchical Representations of Tonal Music,data/iclr_2017/train/pdfs/474.pdf
+iclr2017-478,dev,accept,Learning Invariant Representations Of Planar Curves,data/iclr_2017/dev/pdfs/478.pdf
+iclr2017-482,test,accept,Predicting Medications from Diagnostic Codes with Recurrent Neural Networks,data/iclr_2017/test/pdfs/482.pdf
+iclr2017-484,dev,accept,Inductive Bias of Deep Convolutional Networks through Pooling Geometry,data/iclr_2017/dev/pdfs/484.pdf
+iclr2017-490,train,accept,Pointer Sentinel Mixture Models,data/iclr_2017/train/pdfs/490.pdf
+iclr2017-504,train,reject,Unsupervised Perceptual Rewards for Imitation Learning,data/iclr_2017/train/pdfs/504.pdf
+iclr2017-531,train,reject,Perception Updating Networks: On architectural constraints for interpretable video generative models,data/iclr_2017/train/pdfs/531.pdf
+iclr2017-534,train,reject,Learning in Implicit Generative Models,data/iclr_2017/train/pdfs/534.pdf
+iclr2017-563,train,reject,b-GAN: Unified Framework of Generative Adversarial Networks,data/iclr_2017/train/pdfs/563.pdf
+iclr2017-575,train,reject,Differentiable Canonical Correlation Analysis,data/iclr_2017/train/pdfs/575.pdf
+iclr2017-586,train,reject,Extensions and Limitations of the Neural GPU,data/iclr_2017/train/pdfs/586.pdf
+iclr2017-593,train,reject,Learning Disentangled Representations in Deep Generative Models,data/iclr_2017/train/pdfs/593.pdf
+iclr2017-602,train,reject,Gated-Attention Readers for Text Comprehension,data/iclr_2017/train/pdfs/602.pdf
+iclr2017-604,train,reject,Here's My Point: Argumentation Mining with Pointer Networks,data/iclr_2017/train/pdfs/604.pdf
+iclr2017-614,dev,reject,Recurrent Coevolutionary Feature Embedding Processes for Recommendation,data/iclr_2017/dev/pdfs/614.pdf
+iclr2017-629,train,reject,Human perception in computer vision,data/iclr_2017/train/pdfs/629.pdf
+iclr2017-642,train,reject,Rethinking Numerical Representations for Deep Neural Networks,data/iclr_2017/train/pdfs/642.pdf
+iclr2017-695,train,reject,A Simple yet Effective Method to Prune Dense Layers of Neural Networks,data/iclr_2017/train/pdfs/695.pdf
+iclr2017-697,test,reject,Riemannian Optimization for Skip-Gram Negative Sampling,data/iclr_2017/test/pdfs/697.pdf
+iclr2017-735,train,reject,Non-linear Dimensionality Regularizer for Solving Inverse Problems,data/iclr_2017/train/pdfs/735.pdf
+iclr2017-737,train,reject,SqueezeNet: AlexNet-level accuracy with 50x fewer parameters and <0.5MB model size,data/iclr_2017/train/pdfs/737.pdf
+iclr2017-738,dev,reject,Training Long Short-Term Memory With Sparsified Stochastic Gradient Descent,data/iclr_2017/dev/pdfs/738.pdf
+iclr2017-762,train,reject,Filling in the details: Perceiving from low fidelity visual input,data/iclr_2017/train/pdfs/762.pdf
+iclr2017-773,test,reject,Rectified Factor Networks for Biclustering,data/iclr_2017/test/pdfs/773.pdf
+iclr2017-789,train,reject,Improving Sampling from Generative Autoencoders with Markov Chains,data/iclr_2017/train/pdfs/789.pdf

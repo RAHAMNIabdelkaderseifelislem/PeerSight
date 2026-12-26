@@ -13,6 +13,8 @@ const sidebars = {
     'cli',
     'api',
     'privacy',
+    'security',
+    'evaluation',
     'changelog',
   ],
 };

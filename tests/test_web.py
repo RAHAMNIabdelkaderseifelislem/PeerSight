@@ -87,6 +87,53 @@ def test_non_local_host_header_is_refused(server):
     assert "Forbidden" in page
 
 
+def _post_with_headers(base, data, headers):
+    body = urllib.parse.urlencode(data).encode()
+    req = urllib.request.Request(base + "/review", data=body, method="POST")
+    for name, value in headers.items():
+        req.add_header(name, value)
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, r.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode()
+
+
+def test_cross_site_origin_is_refused(server):
+    """A page on another site must not be able to start a review in the user's browser."""
+    base, seen = server
+    status, page = _post_with_headers(
+        base,
+        {"paper": "x", "provider": "ollama"},
+        {"Origin": "https://attacker.example"},
+    )
+    assert status == 403
+    assert "paper" not in seen
+
+
+def test_cross_site_fetch_metadata_is_refused(server):
+    base, seen = server
+    status, _ = _post_with_headers(
+        base,
+        {"paper": "x", "provider": "ollama"},
+        {"Sec-Fetch-Site": "cross-site"},
+    )
+    assert status == 403
+    assert "paper" not in seen
+
+
+def test_same_origin_post_is_allowed(server):
+    base, seen = server
+    origin = base  # http://127.0.0.1:<port>
+    status, _ = _post_with_headers(
+        base,
+        {"paper": "Body.", "provider": "ollama"},
+        {"Origin": origin, "Sec-Fetch-Site": "same-origin"},
+    )
+    assert status == 200
+    assert seen["paper"] == "Body."
+
+
 def test_unknown_path_is_404(server):
     base, _ = server
     with pytest.raises(urllib.error.HTTPError) as info:

@@ -12,8 +12,9 @@ API keys are read from the environment and are never logged.
 
 import json
 import logging
+import time
 from abc import ABC, abstractmethod
-from typing import Dict, Optional, Type
+from typing import Dict, List, Optional, Tuple, Type
 
 import requests
 
@@ -79,6 +80,47 @@ class OllamaProvider(Provider):
         return text
 
 
+# Token accounting for OpenAI-compatible calls (v0.9). Entries are (monotonic time, total tokens).
+# The per-minute pacing (PEERSIGHT_TPM_LIMIT) and the evaluation runner read these.
+USAGE_LOG: List[Tuple[float, int]] = []
+USAGE_TOTALS: Dict[str, int] = {"prompt": 0, "completion": 0, "total": 0}
+RETRY_429_ATTEMPTS = 3
+RETRY_WAIT_CAP_SECONDS = 120
+
+
+def _record_usage(usage: Dict) -> None:
+    prompt = int(usage.get("prompt_tokens", 0) or 0)
+    completion = int(usage.get("completion_tokens", 0) or 0)
+    total = int(usage.get("total_tokens", prompt + completion) or 0)
+    USAGE_LOG.append((time.monotonic(), total))
+    USAGE_TOTALS["prompt"] += prompt
+    USAGE_TOTALS["completion"] += completion
+    USAGE_TOTALS["total"] += total
+
+
+def _pace(estimated_tokens: int) -> None:
+    """Waits until one more request fits under PEERSIGHT_TPM_LIMIT (0 = no limit)."""
+    limit = config.PEERSIGHT_TPM_LIMIT
+    if not limit or estimated_tokens > limit:
+        return
+    while True:
+        now = time.monotonic()
+        recent = [(t, n) for t, n in USAGE_LOG if now - t < 60]
+        if sum(n for _, n in recent) + estimated_tokens <= limit:
+            return
+        oldest = min(t for t, _ in recent)
+        time.sleep(max(1.0, 60 - (now - oldest)))
+
+
+def _retry_wait(response) -> float:
+    try:
+        return min(
+            float(response.headers.get("retry-after", 30)), RETRY_WAIT_CAP_SECONDS
+        )
+    except (TypeError, ValueError, AttributeError):
+        return 30.0
+
+
 class OpenAICompatibleProvider(Provider):
     name = "openai"
 
@@ -104,6 +146,7 @@ class OpenAICompatibleProvider(Provider):
         body: Dict[str, object] = {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": config.PEERSIGHT_MAX_TOKENS,
         }
         if temperature is not None:
             body["temperature"] = temperature
@@ -113,15 +156,29 @@ class OpenAICompatibleProvider(Provider):
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
         }
+        estimate = len(prompt) // 4 + 1500  # rough: prompt tokens plus a typical reply
         try:
-            response = requests.post(
-                url,
-                headers=headers,
-                data=json.dumps(body),
-                timeout=timeout or config.OLLAMA_TIMEOUT,
-            )
+            for attempt in range(RETRY_429_ATTEMPTS + 1):
+                _pace(estimate)
+                response = requests.post(
+                    url,
+                    headers=headers,
+                    data=json.dumps(body),
+                    timeout=timeout or config.OLLAMA_TIMEOUT,
+                )
+                if response.status_code == 429 and attempt < RETRY_429_ATTEMPTS:
+                    wait = _retry_wait(response)
+                    logger.warning(
+                        f"Rate limited (HTTP 429); waiting {wait:.0f}s before retry."
+                    )
+                    time.sleep(wait)
+                    continue
+                break
             response.raise_for_status()
             data = response.json()
+            usage = data.get("usage")
+            if isinstance(usage, dict):
+                _record_usage(usage)
             return str(data["choices"][0]["message"]["content"]).strip()
         except requests.exceptions.HTTPError as e:
             status = e.response.status_code if e.response is not None else None

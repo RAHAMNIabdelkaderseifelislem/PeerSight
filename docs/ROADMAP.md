@@ -29,7 +29,7 @@ through early December 2026.
 | **v0.6** | Venue fit, format checks, DOCX/LaTeX, OCR, Arabic & French | 2026-06-02 → 2026-07-18 (summer weekends + occasional weekdays) | Done (v0.6.0) |
 | **v0.7** | Multi-reviewer, verification pass, novelty & citation checks | 2026-07-20 → 2026-08-29 (summer weekends + occasional weekdays) | Done (v0.7.0) |
 | **v0.8** | Revision plan, re-review, response letter, batch review | 2026-08-31 → 2026-09-20 (early-Sep weekends + occasional weekdays) | Done (v0.8.0) |
-| **v0.9** | Evaluation, security audit, feature freeze | 2026-12-12 → 2026-12-20 (weekends) | Planned |
+| **v0.9** | Evaluation, security audit, feature freeze | 2026-12-12 → 2026-12-20 (weekends) | Done (v0.9.0) |
 | **v1.0** | Stable API, 80% coverage, guides, Docker | 2026-12-26 onward (real time) | Current |
 
 ---

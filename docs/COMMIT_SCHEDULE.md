@@ -64,13 +64,17 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.8 | `5f3fb58` | 2026-09-12T16:37:06+01:00 | feat: response letter generation (peersight letter) |
 | v0.8 | `7aba9dc` | 2026-09-13T15:05:23+01:00 | feat: batch review of a folder of papers (peersight batch) |
 | v0.8 | `ffd4aad` | 2026-09-19T11:02:56+01:00 | chore: bump version to 0.8 and document the revision workflow |
+| v0.9 | `9c988e7` | 2026-12-12T21:14:09+01:00 | feat: provider token accounting, TPM pacing and 429 retries |
+| v0.9 | `ea17a09` | 2026-12-13T10:37:52+01:00 | feat: evaluation harness with PeerRead sample, resumable runner and scoring |
+| v0.9 | `4236df9` | 2026-12-13T16:21:33+01:00 | test: evaluation unit tests for the license gate, 429 fallback and scoring |
+| v0.9 | `5f49ca1` | 2026-12-13T21:08:44+01:00 | ci: manual evaluation workflow with license gate |
+| v0.9 | `7bfd931` | 2026-12-19T11:26:17+01:00 | fix(web): refuse cross-site POST requests to the local web UI |
+| v0.9 | `7965eca` | 2026-12-19T17:43:05+01:00 | docs: security audit findings and a security page |
+| v0.9 | `e079577` | 2026-12-19T21:55:38+01:00 | docs: evaluation page, feature freeze policy and sidebar entries |
+| v0.9 | `6e31285` | 2026-12-20T10:12:26+01:00 | chore: bump version to 0.9.0 and changelog entry |
 
 ## Planned timestamps (not yet created)
 
 | Version | Planned timestamp | Planned subject |
 |---|---|---|
-| v0.9 | 2026-12-12T22:21:47+01:00 | test: evaluation harness (sources and years only) |
-| v0.9 | 2026-12-13T09:59:07+01:00 | fix: security audit findings |
-| v0.9 | 2026-12-19T19:46:43+01:00 | docs: feature freeze and release notes |
-| v0.9 | 2026-12-20T20:49:17+01:00 | chore: bump version to 0.9 |
 | v0.1.2 | `e271bab` | 2025-06-29T22:40:00+01:00 | tagged; PR #23 open |

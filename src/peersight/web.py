@@ -10,6 +10,7 @@ import logging
 import os
 import shutil
 import tempfile
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Dict, List
 from urllib.parse import parse_qs
@@ -95,8 +96,30 @@ class PeerSightHandler(BaseHTTPRequestHandler):
             return
         self._send(200, _page(FORM_HTML))
 
+    def _origin_allowed(self) -> bool:
+        """Blocks cross-site form posts from other websites (CSRF).
+
+        A browser sends Origin on POST, and modern browsers send Sec-Fetch-Site.
+        Requests without either header (for example curl) are allowed.
+        """
+        if (self.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site":
+            return False
+        origin = self.headers.get("Origin")
+        if origin is None:
+            return True
+        try:
+            parts = urllib.parse.urlsplit(origin)
+            port = parts.port
+        except ValueError:
+            return False
+        return (
+            parts.scheme == "http"
+            and (parts.hostname or "") in ("127.0.0.1", "localhost", "::1")
+            and port == self.server.server_port
+        )
+
     def do_POST(self) -> None:  # noqa: N802
-        if not self._host_allowed():
+        if not self._host_allowed() or not self._origin_allowed():
             self._send(403, _page("<p>Forbidden host.</p>"))
             return
         if self.path != "/review":
