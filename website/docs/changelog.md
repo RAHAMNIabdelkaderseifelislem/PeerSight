@@ -6,6 +6,16 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 1.0.0 (2026-12-26)
+
+- First stable release. The public API (`peersight.review`) and the CLI options are stable within the 1.x line.
+- Architecture guide, Docker image, development guide, and an 80% coverage gate in CI.
+- Fix: a missing `--previous-plan` file now exits with code 1 (it exited 0 before).
+
+## 0.9.0 (2026-12-20)
+
+- Evaluation harness with a licence gate (results are not published), a security audit, and a fix for cross-site form posts to the local web UI.
+
 ## 0.8.0 (2026-09-19)
 
 - Revision plans (`--plan-out`), a re-review loop (`--previous-plan`), and response-letter drafts (`peersight letter`). The letter leaves placeholders for changes the author must describe.

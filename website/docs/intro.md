@@ -20,7 +20,7 @@ A review with four sections:
 
 ## Status
 
-PeerSight is an early-stage project (version 0.8.0). Read the [changelog](./changelog) for what works today.
+PeerSight 1.0.0 is the first stable release. The public Python API, the command-line options, and the JSON output keys are stable within the 1.x line. Read the [changelog](./changelog) for what changed in each version.
 Cloud providers (OpenAI-compatible and Anthropic) and venue profiles ([venues](./venues)) are available. The [Python API](./api) (`peersight.review`) and a local web UI (`peersight web`) are available.
 
 Its output is an automated pre-review. It is not a substitute for expert human review.
