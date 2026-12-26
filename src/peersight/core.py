@@ -1,10 +1,54 @@
 import json
 import logging
-from typing import Dict, List, Optional, Tuple, Union  # For type hints
+from typing import Callable, Dict, List, Optional, Tuple, Union  # For type hints
 
-from . import agent, config, parser, utils
+from . import agent, budget, chunking, config, parser, utils
 
 logger = logging.getLogger(__name__)
+
+
+def build_review_input(
+    paper_content: str,
+    max_chars: int,
+    summarize: Callable[[str, int, int], Optional[str]],
+) -> Tuple[str, bool]:
+    """
+    Returns (text_for_review_prompt, was_condensed).
+
+    Short papers are returned unchanged. Long papers become: the opening section
+    verbatim, then condensed notes for every section in order, trimmed to max_chars.
+    summarize(section_text, index, total) returns notes for one section, or None.
+    """
+    if len(paper_content) <= max_chars:
+        return paper_content, False
+
+    chunks = chunking.split_into_chunks(paper_content, max_chars)
+    logger.info(
+        f"Paper is long ({len(paper_content)} chars); reviewing via {len(chunks)} sections."
+    )
+    opening_budget = max_chars // 3
+    opening = chunks[0][:opening_budget]
+    header = (
+        "The full paper was too long for one prompt. Below are the opening section "
+        "verbatim, then condensed notes covering every section in order."
+    )
+    notes_parts = []
+    for index, chunk in enumerate(chunks, start=1):
+        notes = summarize(chunk, index, len(chunks))
+        if not notes:
+            logger.warning(f"No notes produced for section {index} of {len(chunks)}.")
+            notes = "(notes unavailable for this section)"
+        notes_parts.append(f"[Section {index} of {len(chunks)} notes]\n{notes}")
+
+    combined = "\n\n".join(
+        [header, f"[Opening section, verbatim]\n{opening}", *notes_parts]
+    )
+    if len(combined) > max_chars:
+        logger.warning(
+            f"Condensed input ({len(combined)} chars) exceeds the budget ({max_chars}); truncating."
+        )
+        combined = combined[:max_chars]
+    return combined, True
 
 
 # Modify return type hint
@@ -19,6 +63,7 @@ def generate_review(
     perform_web_search: bool = False,  # New flag, default to False
     search_engine: str = "google_scholar",  # Default search engine
     check_references: bool = False,  # New flag
+    provider_override: Optional[str] = None,  # "ollama" (default) or "openai"
 ) -> Tuple[bool, Optional[Union[Dict, str]]]:
     """
     Orchestrates the academic paper review generation process.
@@ -50,11 +95,6 @@ def generate_review(
         return False, None  # Return failure, no data
 
     logger.info(f"Successfully loaded paper content ({paper_length} characters).")
-    if paper_length > config.MAX_PAPER_LENGTH_WARN_THRESHOLD:
-        # ... (warning log) ...
-        logger.warning(
-            f"Input paper length ({paper_length} chars) exceeds threshold ({config.MAX_PAPER_LENGTH_WARN_THRESHOLD} chars). Processing may be slow or fail."
-        )
 
     extracted_references: List[str] = []
     if check_references:
@@ -111,7 +151,10 @@ def generate_review(
 
     editor_llm_temp = 0.3  # Low temp for classification
     editor_agent = agent.EditorAgent(
-        model=model_override, api_url=api_url_override, temperature=editor_llm_temp
+        model=model_override,
+        api_url=api_url_override,
+        temperature=editor_llm_temp,
+        provider=provider_override,
     )
     determined_specialty = editor_agent.determine_paper_specialty(
         paper_abstract_for_specialty
@@ -131,10 +174,21 @@ def generate_review(
         temperature=temperature_override,  # Use main temp CLI/config override
         top_k=top_k_override,
         top_p=top_p_override,
+        provider=provider_override,
     )
+    # Long papers are condensed section by section so they fit the context window (issue #3)
+    max_chars = budget.paper_char_budget(config.MODEL_CONTEXT_TOKENS)
+    review_input, was_condensed = build_review_input(
+        paper_content,
+        max_chars,
+        summarize=lambda text, i, n: reviewer_agent.summarize_section(text, i, n),
+    )
+    if was_condensed:
+        logger.info("Review input was condensed to fit the context window.")
+
     # Call the ReviewerAgent's generate_review method
     raw_review_output = reviewer_agent.generate_review(
-        paper_content, determined_specialty
+        review_input, determined_specialty
     )
 
     if not raw_review_output:

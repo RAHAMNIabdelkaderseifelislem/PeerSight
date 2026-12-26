@@ -60,6 +60,29 @@ OLLAMA_TOP_K = _env_number("OLLAMA_TOP_K", -1, int)  # -1 indicates not set by u
 OLLAMA_TOP_P = _env_number("OLLAMA_TOP_P", -1.0, float)  # -1.0 indicates not set by us
 # Seconds to wait for one Ollama response (long papers on slow hardware need more)
 OLLAMA_TIMEOUT = _env_number("OLLAMA_TIMEOUT", 120, int)
+# Context window (tokens) assumed for the model; sets num_ctx and the paper budget
+MODEL_CONTEXT_TOKENS = _env_number("PEERSIGHT_CONTEXT_TOKENS", 8192, int)
+OLLAMA_NUM_CTX = _env_number("OLLAMA_NUM_CTX", MODEL_CONTEXT_TOKENS, int)
+
+# --- Providers (v0.3) ---
+# "ollama" (local, default), "openai" (any OpenAI-compatible /chat/completions API)
+LLM_PROVIDER = os.getenv("PEERSIGHT_PROVIDER", "ollama").strip().lower()
+# Model name for non-Ollama providers (Ollama uses OLLAMA_MODEL)
+PEERSIGHT_MODEL = os.getenv("PEERSIGHT_MODEL") or None
+OPENAI_BASE_URL = os.getenv(
+    "PEERSIGHT_OPENAI_BASE_URL", "https://api.openai.com/v1"
+).rstrip("/")
+# API key: read from the environment only; never written to logs or files
+API_KEY = os.getenv("PEERSIGHT_API_KEY") or os.getenv("OPENAI_API_KEY") or None
+# Anthropic (cloud): key from ANTHROPIC_API_KEY (or PEERSIGHT_API_KEY)
+ANTHROPIC_API_KEY = (
+    os.getenv("ANTHROPIC_API_KEY") or os.getenv("PEERSIGHT_API_KEY") or None
+)
+ANTHROPIC_BASE_URL = os.getenv(
+    "PEERSIGHT_ANTHROPIC_BASE_URL", "https://api.anthropic.com/v1"
+).rstrip("/")
+# Anthropic requires max_tokens for every request
+PEERSIGHT_MAX_TOKENS = _env_number("PEERSIGHT_MAX_TOKENS", 4096, int)
 
 
 # --- Application Settings ---

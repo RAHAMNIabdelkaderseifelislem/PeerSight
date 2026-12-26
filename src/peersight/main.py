@@ -9,7 +9,7 @@ import logging
 import sys
 from typing import Any, Dict, Optional, Union  # Added Any
 
-from . import __version__, config, core, prompts, utils
+from . import __version__, config, core, prompts, providers, utils
 
 # Define logger at module level, configure it in setup_logging
 logger = logging.getLogger(__name__)
@@ -43,6 +43,12 @@ def setup_arg_parser():
         "-o",
         "--output",
         help="Path to save the generated review. Output format depends on --json flag.",
+    )
+    parser.add_argument(
+        "--provider",
+        choices=sorted(providers.PROVIDERS),
+        default=None,
+        help=f"LLM provider (default: {config.LLM_PROVIDER}). 'openai' needs PEERSIGHT_API_KEY and --model.",
     )
     parser.add_argument(
         "--json",
@@ -264,6 +270,7 @@ def run():
             perform_web_search=args.search,  # Pass search flag
             search_engine=args.search_engine,  # Pass search engine
             check_references=args.check_references,  # Pass check references flag
+            provider_override=args.provider,
         )
 
         print("-" * 30, file=sys.stderr)

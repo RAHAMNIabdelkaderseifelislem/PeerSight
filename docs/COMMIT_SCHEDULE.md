@@ -35,12 +35,12 @@ Versions from v1.0 onward use real time and are never backdated.
 
 | Version | Planned timestamp | Planned subject |
 |---|---|---|
-| v0.3 | 2025-08-16T14:06:49+01:00 | feat: set num_ctx and add token budget |
-| v0.3 | 2025-08-23T15:09:37+01:00 | feat: split long papers into chunks and merge reviews |
-| v0.3 | 2025-08-30T11:12:08+01:00 | feat: provider abstraction (Ollama, OpenAI-compatible) |
-| v0.3 | 2025-09-07T15:24:15+01:00 | feat: cloud API provider adapters |
-| v0.3 | 2025-09-14T11:51:27+01:00 | docs: document providers and long-paper behaviour |
-| v0.3 | 2025-09-21T19:09:21+01:00 | chore: bump version to 0.3 |
+| v0.3 | `8b92bdd` | 2025-08-16T14:06:49+01:00 | feat: set num_ctx and add token budget |
+| v0.3 | `e3c9ea6` | 2025-08-23T15:09:37+01:00 | feat: split long papers into chunks and merge reviews |
+| v0.3 | `6f89d99` | 2025-08-30T11:12:08+01:00 | feat: provider abstraction (Ollama, OpenAI-compatible) |
+| v0.3 | `89da418` | 2025-09-07T15:24:15+01:00 | feat: cloud API provider adapters |
+| v0.3 | `1f9e43e` | 2025-09-14T11:51:27+01:00 | docs: document providers and long-paper behaviour |
+| v0.3 | `f023e37` | 2025-09-21T19:09:21+01:00 | chore: bump version to 0.3 |
 | v0.4 | 2025-10-04T09:46:20+01:00 | feat: venue profiles from pasted text and open APIs |
 | v0.4 | 2025-10-18T21:38:18+01:00 | feat: prompt builder with evidence links |
 | v0.4 | 2025-11-01T21:49:21+01:00 | feat: prompt-injection delimiters and tests |

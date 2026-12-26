@@ -32,3 +32,10 @@ sidebar_position: 3
    ```
 
 Add `-v` to see progress, or `-vv` for debug output.
+
+To use a cloud provider instead (this sends the paper to that provider):
+
+```bash
+export ANTHROPIC_API_KEY="..."        # keep keys out of files you commit
+peersight paper.txt --provider anthropic --model "<model-name>"
+```
