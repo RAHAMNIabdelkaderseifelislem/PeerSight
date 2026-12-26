@@ -100,6 +100,12 @@ def setup_arg_parser():
         help="Extract references and check their structure (year, author, DOI). Does not verify that works exist.",
     )
     parser.add_argument(
+        "--review-language",
+        default="auto",
+        choices=["auto", "en", "fr", "ar"],
+        help="Language for the review body text (default: detect from the paper). Section headers stay in English.",
+    )
+    parser.add_argument(
         "--venue-file",
         default=None,
         metavar="PATH",
@@ -153,6 +159,19 @@ def format_review_dict_to_text(review_dict: Dict[str, Any]) -> str:
         review_dict.get("recommendation", ""),
     ]
     text = "\n\n".join(p.strip() for p in parts if p is not None)
+    report = review_dict.get("format_report")
+    if report is not None:
+        score = report.get("score")
+        score_text = (
+            "not scored"
+            if score is None
+            else f"{round(score * 100)}% of decided checks passed"
+        )
+        lines = [
+            f"- {c['name']}: {c['status']} ({c['detail']})"
+            for c in report.get("checks", [])
+        ]
+        text += "\n\n## Venue Format Checks\n" + score_text + "\n" + "\n".join(lines)
     checks = review_dict.get("reference_checks")
     if checks is not None:
         lines = [
@@ -336,6 +355,7 @@ def run():
             check_references=args.check_references,  # Pass check references flag
             provider_override=args.provider,
             venue_file=args.venue_file,
+            review_language=args.review_language,
         )
 
         print("-" * 30, file=sys.stderr)

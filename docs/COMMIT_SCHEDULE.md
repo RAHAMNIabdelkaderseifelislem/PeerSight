@@ -6,7 +6,7 @@ Timezone: Africa/Algiers (UTC+1). Each release is tagged on its final commit, us
 Blackout periods (no commits): January 2026, May 2026, late September 2026 through early December 2026.
 Versions from v1.0 onward use real time and are never backdated.
 
-## Actual commits (v0.1.2 to v0.5.0)
+## Actual commits (v0.1.2 to v0.6.0)
 
 | Version | Commit | Author date = committer date | Subject |
 |---|---|---|---|
@@ -49,16 +49,17 @@ Versions from v1.0 onward use real time and are never backdated.
 | v0.5 | `6d8df9c` | 2026-03-08T19:01:43+01:00 | feat: local web UI skeleton |
 | v0.5 | `88718ed` | 2026-03-28T22:05:39+01:00 | docs: API and CLI reference |
 | v0.5 | `fd5eafa` | 2026-04-12T16:08:05+01:00 | chore: bump version to 0.5 |
+| v0.6 | `731ad94` | 2026-06-06T22:41:26+01:00 | feat: venue fit scoring and format checks |
+| v0.6 | `07b9450` | 2026-06-13T21:40:05+01:00 | feat: DOCX and LaTeX input |
+| v0.6 | `1f3f7a9` | 2026-06-21T22:33:49+01:00 | feat: OCR for scanned PDFs with clear reporting |
+| v0.6 | `d91d569` | 2026-06-28T09:43:43+01:00 | feat: Arabic and French prompt and output support |
+| v0.6 | `a59f047` | 2026-07-11T21:13:50+01:00 | chore: bump version to 0.6 |
+| v0.6 | `f3d57e1` | 2026-07-12T20:47:19+01:00 | build: make python-docx a core dependency |
 
 ## Planned timestamps (not yet created)
 
 | Version | Planned timestamp | Planned subject |
 |---|---|---|
-| v0.6 | 2026-06-06T22:41:26+01:00 | feat: venue fit scoring and format checks |
-| v0.6 | 2026-06-13T21:40:05+01:00 | feat: DOCX and LaTeX input |
-| v0.6 | 2026-06-21T22:33:49+01:00 | feat: OCR for scanned PDFs with clear reporting |
-| v0.6 | 2026-06-28T09:43:43+01:00 | feat: Arabic and French prompt and output support |
-| v0.6 | 2026-07-11T21:13:50+01:00 | chore: bump version to 0.6 |
 | v0.7 | 2026-07-25T11:20:55+01:00 | feat: multi-reviewer personas |
 | v0.7 | 2026-08-01T09:59:41+01:00 | feat: verification pass |
 | v0.7 | 2026-08-09T22:32:44+01:00 | feat: novelty and citation checks |

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peersight"
-version = "0.5.0" # Sync this with src/peersight/__init__.py (manual for now)
+version = "0.6.0" # Sync this with src/peersight/__init__.py (manual for now)
 authors = [
     { name="AbdElKader Seif El Islem RAHMANI", email="a.e.k426rahmani@gmail.com" },
 ]
@@ -37,10 +37,18 @@ dependencies = [
     "python-dotenv",
     "requests",
     "pypdf",
+    "python-docx>=1.1",  # DOCX input (core since v0.6.0)
     # Testing dependencies are often handled separately (see [project.optional-dependencies])
 ]
 
 [project.optional-dependencies]
+# OCR for scanned PDFs (v0.6). Also needs the Tesseract program on PATH.
+ocr = [
+    "pypdfium2>=4",
+    "pytesseract>=0.3.10",
+]
+# DOCX input is a core dependency since v0.6.0. Kept as an empty alias so older install commands still work.
+docx = []
 # Define dependencies needed only for testing or development
 test = [
     "pytest",
@@ -49,6 +57,7 @@ test = [
 # Add a 'dev' group combining test and build tools
 dev = [
     # List the *actual* packages needed for dev, not the project itself
+    "python-docx>=1.1",  # so the DOCX tests run
     "pytest",          # Directly list test deps needed for dev
     "pytest-mock",
     "build",          # Add the build tool

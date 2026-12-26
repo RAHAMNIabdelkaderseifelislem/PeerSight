@@ -12,7 +12,7 @@ peersight web [--host H] [--port P]   # local web UI, default 127.0.0.1:8765
 
 | Option | Purpose |
 | --- | --- |
-| `PAPER` | Path to a `.txt` or `.pdf` file |
+| `PAPER` | Path to a `.txt`, `.pdf`, `.docx`, or `.tex` file |
 | `-o, --output FILE` | Save the review to FILE instead of printing it |
 | `--json` | Output JSON instead of text |
 | `--provider NAME` | `ollama` (default), `openai` or `anthropic`. See [Providers](./providers) |
@@ -23,6 +23,7 @@ peersight web [--host H] [--port P]   # local web UI, default 127.0.0.1:8765
 | `--search`, `--search-engine NAME` | Open a browser search for the paper title |
 | `--check-references` | Extract references and check their structure (year, author, DOI). Does not verify that works exist |
 | `--venue-file PATH` | Add a venue profile's requirements to the review. See [Venues](./venues) |
+| `--review-language CODE` | `auto` (default), `en`, `fr`, or `ar`. Sets the language of the review body; headers stay in English |
 | `-q, --quiet` | Show only errors on stderr |
 | `-v`, `-vv` | Progress output, then debug output |
 | `--version` | Print the version |
