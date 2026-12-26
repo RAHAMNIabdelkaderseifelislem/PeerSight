@@ -17,12 +17,7 @@ except ImportError:
     PYPDF_AVAILABLE = False
     PdfReader = None  # Placeholder
 
-# Adjust logging level as needed for debugging
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
+# Logging is configured by the CLI (main.setup_logging), not on import.
 logger = logging.getLogger(__name__)
 
 
@@ -136,7 +131,9 @@ def write_text_file(file_path: str, content: str, encoding: str = None) -> bool:
         f"Attempting to write {len(content)} characters to file: {file_path} with encoding {resolved_encoding}"
     )
     try:
-        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        parent_dir = os.path.dirname(file_path)
+        if parent_dir:  # os.makedirs("") raises for bare filenames such as "review.md"
+            os.makedirs(parent_dir, exist_ok=True)
         with open(file_path, "w", encoding=resolved_encoding) as f:
             f.write(content)
         logger.info(f"Successfully wrote content to {file_path}")
@@ -155,12 +152,38 @@ def write_text_file(file_path: str, content: str, encoding: str = None) -> bool:
 
 
 # --- LLM Output Cleaning ---
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
+# An opening <think> with no closing tag: drop it up to the review start (or EOF).
+_THINK_UNCLOSED_RE = re.compile(
+    r"<think>.*?(?=^\s*## Summary|\Z)", re.IGNORECASE | re.DOTALL | re.MULTILINE
+)
+# A stray closing tag with no opener: drop everything before it.
+_THINK_ORPHAN_CLOSE_RE = re.compile(r"\A.*?</think>", re.IGNORECASE | re.DOTALL)
+
+
+def strip_think_blocks(text: Optional[str]) -> Optional[str]:
+    """Removes model reasoning wrapped in <think>...</think> from LLM output."""
+    if not text:
+        return text
+    text = _THINK_BLOCK_RE.sub("", text)
+    text = _THINK_UNCLOSED_RE.sub("", text)
+    text = _THINK_ORPHAN_CLOSE_RE.sub("", text)
+    return text
+
+
 def clean_llm_output(raw_output: str) -> str:
     """
     Cleans the raw LLM output to extract the structured review.
     Finds start (## Summary), finds recommendation header, then finds
     the next boundary (e.g., ## header, <think>, etc.) to mark the end.
     """
+    # A <think> block after the recommendation ends the review (text after it is
+    # post-review chatter). Earlier <think> blocks are simply removed below.
+    rec_index = raw_output.find(prompts.REVIEW_SECTION_RECOMMENDATION)
+    think_match = re.search(r"<think>", raw_output, re.IGNORECASE)
+    if rec_index != -1 and think_match and think_match.start() > rec_index:
+        raw_output = raw_output[: think_match.start()]
+    raw_output = strip_think_blocks(raw_output) or ""
     logger.debug(f"Raw LLM output received for cleaning:\n---\n{raw_output}\n---")
 
     start_marker = prompts.REVIEW_SECTION_SUMMARY
@@ -187,20 +210,19 @@ def clean_llm_output(raw_output: str) -> str:
     # Define markers that indicate the END of the review content
     next_section_marker = r"^\s*## "
     # Add more general conversational markers observed
+    # Only explicit reasoning leaks end the review. Generic prose such as
+    # "Okay, so ...", "Note: ...", "step-by-step" or "please note that" is valid
+    # review content and must NOT truncate it (issue #16).
     meta_commentary_markers = [
         r"<\/?think>",
         r"alright, let me",
         r"okay, so I need",
         r"okay, so I\'ve got",
-        r"^\s*Okay, so",  # Added this general pattern (start of line, optional space)
         r"here\'s my thought process",
-        r"\bstep-by-step\b",
         r"thinking process:",
         r"internal thoughts:",
         r"my reasoning:",
-        r"please note that",
         r"--- END REVIEW ---",
-        r"^\s*Note:",
     ]
     search_start_pos = recommendation_start_index_rel + len(recommendation_marker)
     # Combine patterns. Search starts AFTER the recommendation header text ends.
@@ -209,9 +231,25 @@ def clean_llm_output(raw_output: str) -> str:
         re.IGNORECASE | re.MULTILINE,
     )
 
-    match = end_pattern.search(review_potential, pos=search_start_pos)
+    # The prompt requires the review to end right after the recommendation value,
+    # so the line holding a valid recommendation ends the review.
+    option_pattern = re.compile(
+        r"^[ \t]*(?:"
+        + "|".join(re.escape(o) for o in prompts.REVIEW_RECOMMENDATION_OPTIONS)
+        + r")\b[^\n]*",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    option_match = option_pattern.search(review_potential, pos=search_start_pos)
+    match = (
+        None
+        if option_match
+        else end_pattern.search(review_potential, pos=search_start_pos)
+    )
     end_index = len(review_potential)  # Default to end of string
-    if match:
+    if option_match:
+        end_index = option_match.end()
+        logger.debug("Review ends at the recommendation value line.")
+    elif match:
         end_index = match.start()
         logger.info(
             f"Found end boundary '{match.group(0).strip()}' after recommendation at index {end_index} relative to start marker. Truncating."
@@ -255,18 +293,14 @@ def _clean_with_regex_fallback(raw_output: str) -> str:
         r"okay, so I need",
         r"okay, so I\'ve got",
         r"here\'s my thought process",
-        r"\bstep-by-step\b",
         r"thinking process:",
         r"internal thoughts:",
         r"my reasoning:",
-        r"please note that",
         r"--- END REVIEW ---",
         r"^\s*## "
         + re.escape(
             prompts.REVIEW_SECTION_SUMMARY.strip("# ")
         ),  # Match repeated Summary
-        r"^\s*Note:",
-        r"^\s*Summary:",
     ]
     end_pattern = re.compile(
         r"(" + "|".join(end_markers) + r")", re.IGNORECASE | re.MULTILINE
