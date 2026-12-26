@@ -3,6 +3,16 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Container image published to GitHub Container Registry (`ghcr.io/rahamniabdelkaderseifelislem/peersight`) for `linux/amd64` and `linux/arm64`, from version tags, with a smoke test.
+- `SECURITY.md` (private vulnerability reporting) and `CONTRIBUTING.md`.
+- README badges and links to the documentation site.
+
+### Changed
+- Docker examples publish the web app on `127.0.0.1` on the host.
+
 ## [1.1.0] - 2026-12-26
 
 A local web app replaces the one-page skeleton. It has a full interface for reviews, results and revision, and it is shipped with screenshots in the documentation.

@@ -1,8 +1,8 @@
-# PeerSight container image (v1.0).
+# PeerSight container image (v1.1).
 #
-# Build:   docker build -t peersight:1.0.0 .
-# CLI:     docker run --rm -v "$PWD/papers:/papers" peersight:1.0.0 paper.txt --json
-# Web UI:  docker run --rm -p 8765:8765 peersight:1.0.0 web --host 0.0.0.0
+# Build:   docker build -t peersight:1.1.0 .
+# CLI:     docker run --rm -v "$PWD/papers:/papers" peersight:1.1.0 paper.txt --json
+# Web app: docker run --rm -p 127.0.0.1:8765:8765 peersight:1.1.0 web --host 0.0.0.0
 #
 # The image does not contain a model. Point OLLAMA_API_URL at an Ollama server
 # on the host (for example http://host.docker.internal:11434/api/generate), or

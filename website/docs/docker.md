@@ -7,10 +7,20 @@ title: Docker
 
 The repository includes a `Dockerfile` that packages the command-line tool and the local web UI in one image. The image contains no language model. It connects to a model in one of two ways: an Ollama server running on the host, or a cloud provider with an API key.
 
+## Pull the published image
+
+Each version tag is published to GitHub Container Registry for `linux/amd64` and `linux/arm64`:
+
+```bash
+docker pull ghcr.io/rahamniabdelkaderseifelislem/peersight:1.1.0
+```
+
+Tags are `1.1.0`, `1.1`, and `latest` (latest version only).
+
 ## Build
 
 ```bash
-docker build -t peersight:1.0.0 .
+docker build -t peersight:1.1.0 .
 ```
 
 ## Command line
@@ -22,7 +32,7 @@ docker run --rm \
   -e OLLAMA_API_URL=http://host.docker.internal:11434/api/generate \
   -e OLLAMA_MODEL=llama3:latest \
   -v "$PWD/papers:/papers" \
-  peersight:1.0.0 paper.txt --json -o review.json
+  peersight:1.1.0 paper.txt --json -o review.json
 ```
 
 On Linux, `host.docker.internal` may not resolve. Add `--add-host=host.docker.internal:host-gateway` to the command, or use the host's network address.
@@ -35,7 +45,7 @@ docker run --rm \
   -e ANTHROPIC_API_KEY \
   -e PEERSIGHT_MODEL=<model-name> \
   -v "$PWD/papers:/papers" \
-  peersight:1.0.0 paper.pdf
+  peersight:1.1.0 paper.pdf
 ```
 
 `-e ANTHROPIC_API_KEY` without a value copies the variable from your shell, so the key does not appear in the command history.
