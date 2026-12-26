@@ -6,6 +6,12 @@ sidebar_position: 9
 
 The full changelog is kept in the repository as [CHANGELOG.md](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/blob/master/CHANGELOG.md).
 
+## 1.1.0 (2026-12-26)
+
+- Local web app with upload, results, verification, checks, a revision editor, and a response-letter draft. See [Web app (GUI)](./gui).
+- JSON API for the web app. The stable Python API is unchanged.
+- The web app's old form endpoint is removed. Its writes must now be JSON.
+
 ## 1.0.0 (2026-12-26)
 
 - First stable release. The public API (`peersight.review`) and the CLI options are stable within the 1.x line.

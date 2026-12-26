@@ -26,7 +26,7 @@ PeerSight is a pre-review tool, not a replacement for expert review. Its output 
 | **Reviewer panel** | Up to four reviewers with different focus areas, each a separate model call. |
 | **Revision workflow** | Builds a numbered revision plan from the weaknesses, re-reviews a revised paper against that plan, and drafts a response-to-reviewers letter. |
 | **Batch** | Reviews a folder of papers and writes a `summary.csv`. |
-| **Interfaces** | Command line, a Python API (`peersight.review`), and a local web UI. |
+| **Interfaces** | Command line, a Python API (`peersight.review`), and a local web app with upload, results, verification, and a revision editor. |
 | **Providers** | Ollama (local, default), any OpenAI-compatible API, and Anthropic. |
 
 ## Quick start
@@ -72,11 +72,11 @@ peersight revised.txt --previous-plan plan.json -o round2.md  # round 2: re-revi
 peersight letter plan.json --title "My paper" -o response.md  # response-to-reviewers draft
 ```
 
-Batch and local web UI:
+Batch and the local web app:
 
 ```bash
 peersight batch ./papers --out-dir ./reviews --reviewers 2
-peersight web                                        # http://127.0.0.1:8765/
+peersight web                                        # local web app: http://127.0.0.1:8765/
 ```
 
 Run `peersight --help` for every option.
@@ -128,7 +128,7 @@ The image contains no model. Point `OLLAMA_API_URL` at an Ollama server on the h
 
 - **Where the paper goes.** With Ollama running on your machine, the paper stays there. A remote Ollama server, or any cloud provider, receives the paper text. Read that service's terms before you submit an unpublished manuscript.
 - **Untrusted paper text.** A paper can contain instructions aimed at the reviewer. Each prompt wraps the paper in boundary tags with a random token, and suspicious phrases are logged.
-- **Local web UI.** It binds to `127.0.0.1`, refuses requests with a non-local `Host` header, and refuses form posts from other websites.
+- **Local web app.** It binds to `127.0.0.1`, refuses requests with a non-local `Host` header and requests from other websites, accepts only JSON writes, and keeps reviews in memory for the session.
 - **Keys.** API keys come from the environment only. They are not written to logs, files, or output.
 
 The security audit and its findings are in [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md).

@@ -3,6 +3,28 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-12-26
+
+A local web app replaces the one-page skeleton. It has a full interface for reviews, results and revision, and it is shipped with screenshots in the documentation.
+
+### Added
+- **Web app** (`peersight web`): upload `.txt`, `.pdf`, `.docx`, or `.tex` files (up to 10 MB), or paste text. Choose a venue profile, provider, reviewers (1 to 4), and extra checks.
+- **Results screens**: Summary, Verification (quotes and paragraph markers), Checks (format, references, citations, novelty, re-review, panel), and Revision (editable plan and response-letter draft).
+- **Reviews list** for the session, and **Export JSON** for each review.
+- A JSON API under `/api/` (documented in the Web app page). It is not part of the stable Python API.
+- Documentation page **Web app (GUI)** with screenshots, and a diagram of the review pipeline on the architecture page.
+- Tests for the web app: API, upload, plan editing, failure messages, and cross-site refusal.
+
+### Changed
+- The web app's writes must be JSON. The old HTML form endpoint (`POST /review`) is removed.
+- Review text is shown with `textContent`, and a Content Security Policy is sent with every page.
+- The Docker example publishes the web port on `127.0.0.1` on the host only.
+- Version 1.1.0 is a minor release under semantic versioning. The Python API, the command-line options, and the JSON output keys are unchanged.
+
+### Security
+- The web app keeps reviews in memory only. Uploaded papers are deleted after the review.
+- Cross-site requests and non-local `Host` headers are refused, as before.
+
 ## [1.0.0] - 2026-12-26
 
 First stable release. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line.

@@ -12,6 +12,7 @@ const sidebars = {
     'checks',
     'revision',
     'cli',
+    'gui',
     'api',
     'docker',
     'development',
