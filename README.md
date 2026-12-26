@@ -43,12 +43,18 @@ PeerSight is a pre-review tool, not a replacement for expert review. Its output 
 
 ## Quick start
 
-PeerSight is not yet published to PyPI. Install it from the repository:
+Install from [PyPI](https://pypi.org/project/peersight/):
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install peersight
+```
+
+The latest PyPI release is 1.0.0, which has the command line and the Python API. The local web app (added in 1.1.0) is in the source repository and the Docker image. To install it from source:
 
 ```bash
 git clone https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight.git
 cd PeerSight
-python -m venv .venv && source .venv/bin/activate
 pip install .
 ```
 
