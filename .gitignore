@@ -15,3 +15,8 @@ reviews_output/
 
 # Pytest cache
 .pytest_cache/
+
+# Coverage output
+.coverage
+coverage.xml
+htmlcov/

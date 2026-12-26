@@ -6,17 +6,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peersight"
-version = "0.9.0" # Sync this with src/peersight/__init__.py (manual for now)
+version = "1.0.0" # Sync this with src/peersight/__init__.py (manual for now)
 authors = [
     { name="AbdElKader Seif El Islem RAHMANI", email="a.e.k426rahmani@gmail.com" },
 ]
-description = "PeerSight: An AI-powered command-line tool for simulating academic paper reviews using local LLMs via Ollama."
+description = "PeerSight: an AI pre-review tool for academic papers. Local Ollama models by default; OpenAI-compatible and Anthropic providers optional."
 readme = "README.md" # Path to your README file
 requires-python = ">=3.9" # Specify minimum Python version
 license = { text = "MIT" } # Choose an appropriate license (e.g., MIT, Apache-2.0) or remove if private
 keywords = ["ai", "llm", "ollama", "review", "academic", "nlp", "cli"]
 classifiers = [
-    "Development Status :: 3 - Alpha", # Development stage
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License", # Match license above
@@ -53,6 +53,7 @@ docx = []
 test = [
     "pytest",
     "pytest-mock",
+    "pytest-cov",
 ]
 # Add a 'dev' group combining test and build tools
 dev = [
@@ -60,6 +61,7 @@ dev = [
     "python-docx>=1.1",  # so the DOCX tests run
     "pytest",          # Directly list test deps needed for dev
     "pytest-mock",
+    "pytest-cov",     # coverage gate (80%) used by CI
     "build",          # Add the build tool
     # Add other dev tools like linters later (e.g., "black", "ruff")
     "black",
@@ -68,6 +70,15 @@ dev = [
     "twine",
     "pypdf",
 ]
+
+# Coverage gate (v1.0): the test run fails below 80 percent.
+[tool.coverage.run]
+source = ["peersight"]
+branch = false
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
 
 # Define where the package source code is located
 [tool.setuptools.packages.find]

@@ -3,6 +3,25 @@
 All notable changes to PeerSight are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.0] - 2026-12-26
+
+First stable release. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line.
+
+### Added
+- Architecture guide on the docs site: the pipeline, each component and why it matters, design decisions, and limits.
+- Dockerfile and `.dockerignore`: a non-root image with the CLI and web UI. CI builds it and runs a smoke test.
+- Development guide and API stability policy on the docs site.
+- Coverage gate: `pytest --cov` fails below 80% (`[tool.coverage.report]`). Current total is about 88%.
+- 28 new tests for the CLI subcommands, output handling, and agents. All tests mock the provider.
+- Professional README with features, usage, configuration, privacy, and evaluation status.
+
+### Fixed
+- `peersight --previous-plan <missing file>` exited with code 0 after reporting the error. It now exits with code 1.
+
+### Changed
+- Development status is now "Production/Stable".
+- The docs site is released with this version (see `docs/ROADMAP.md`).
+
 ## [0.9.0] - 2026-12-20
 
 ### Added

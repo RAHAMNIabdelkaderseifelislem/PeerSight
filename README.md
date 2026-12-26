@@ -1,258 +1,159 @@
-# PeerSight - AI Academic Paper Reviewer
+# PeerSight
 
-**Version:** 0.8.0
+**An AI pre-review for academic papers.** PeerSight reads a manuscript, asks a language model for a structured review, checks the review against the paper, and produces a revision plan you can work through before you submit.
 
-PeerSight is an AI-powered command-line tool designed to automate and enhance the academic paper review process. It acts like a virtual journal reviewer, leveraging local Large Language Models (LLMs) via Ollama to provide structured peer reviews of research papers supplied as plain text files.
+[![CI](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/actions/workflows/ci.yml/badge.svg)](https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.9%20%7C%203.12%20%7C%203.13-blue)
 
-The goal is to simulate the *output* of an expert reviewer – clean, concise, and decision-oriented – without exposing the underlying step-by-step reasoning process of the LLM.
+PeerSight is a pre-review tool, not a replacement for expert review. Its output is an automated first read to help you find weaknesses before a reviewer does.
 
-## ✨ Features
+- **Documentation:** the docs site (built from `website/`) covers installation, providers, venue checks, the revision workflow, the API, and the architecture.
+- **Architecture:** see [`website/docs/architecture.md`](website/docs/architecture.md) for the pipeline, its components, and the reason for each one.
+- **Changes:** see [CHANGELOG.md](CHANGELOG.md).
 
-*   📄 Accepts academic papers as plain text files (`.txt`).
-*   🧠 Uses a locally hosted LLM via **Ollama** for review generation.
-*   ⚙️ Configurable LLM model, API endpoint, and generation parameters (temperature, top_k, top_p) via `.env` file and CLI flags.
-*   📝 Generates structured reviews including:
-    *   `## Summary`
-    *   `## Strengths` (considering novelty, significance, methodology, clarity, evidence)
-    *   `## Weaknesses / Areas for Improvement` (considering same criteria)
-    *   `## Recommendation` (Accept, Minor Revision, Major Revision, Reject)
-*   🧹 Post-processes LLM output to remove extraneous thinking steps or conversational filler.
-*   💾 Outputs review in human-readable **Text** format (default) or machine-readable **JSON** format (`--json` flag).
-*    M️ Warns if input paper exceeds a configurable length threshold (`MAX_PAPER_LENGTH_WARN_THRESHOLD`).
-*   💻 Simple and clean Command-Line Interface (CLI).
-*   📦 Installable Python package via `pip`.
-*   ✅ Includes unit tests and code quality checks (`pytest`, `black`, `ruff`, `pre-commit`).
-*   🔬 **Experimental:** Attempts to extract references from the paper for future analysis (`--check-references` flag).
+## Features
 
-## ⚙️ Configuration
+| Area | What it does |
+| --- | --- |
+| **Review** | Summary, strengths, weaknesses, and a recommendation (Accept, Minor Revision, Major Revision, Reject). Output as Markdown text or JSON. |
+| **Input** | `.txt`, `.pdf` (text layer), `.docx`, and `.tex`. Scanned PDFs are detected; OCR is optional. |
+| **Long papers** | Papers longer than the model's context window are condensed section by section before review. |
+| **Evidence** | Paragraphs are numbered, and the review must cite them. Citations that point outside the paper are reported. |
+| **Verification** | Quoted passages are checked against the paper (case and whitespace normalised). The check uses no model. |
+| **Venue fit** | Checks a paper against a venue profile you write (page limit, anonymity, and similar). Unknown checks are reported as unknown, not guessed. |
+| **Citations and novelty** | In-text citations are matched to the reference list. Novelty claims are listed for you to verify. |
+| **Reviewer panel** | Up to four reviewers with different focus areas, each a separate model call. |
+| **Revision workflow** | Builds a numbered revision plan from the weaknesses, re-reviews a revised paper against that plan, and drafts a response-to-reviewers letter. |
+| **Batch** | Reviews a folder of papers and writes a `summary.csv`. |
+| **Interfaces** | Command line, a Python API (`peersight.review`), and a local web UI. |
+| **Providers** | Ollama (local, default), any OpenAI-compatible API, and Anthropic. |
 
-PeerSight uses a `.env` file in the project root directory for base configuration. Create this file if it doesn't exist (it's ignored by git).
+## Quick start
 
-**`.env` File Example:**
+PeerSight is not yet published to PyPI. Install it from the repository:
+
+```bash
+git clone https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight.git
+cd PeerSight
+python -m venv .venv && source .venv/bin/activate
+pip install .
+```
+
+Run a local model with [Ollama](https://ollama.com) and review a paper:
+
+```bash
+ollama pull llama3
+peersight paper.pdf -o review.md
+```
+
+Check the effective configuration (API keys are shown as set or not set, never their values):
+
+```bash
+peersight config
+```
+
+## Usage
+
+### Command line
+
+```bash
+peersight paper.txt                                  # text review to stdout
+peersight paper.pdf --json -o review.json            # JSON to a file
+peersight paper.tex --venue-file venue.txt --check-citations --check-novelty
+peersight paper.txt --reviewers 3 --review-language fr
+```
+
+Revision workflow:
+
+```bash
+peersight draft.txt --plan-out plan.json                      # round 1: review and plan
+peersight revised.txt --previous-plan plan.json -o round2.md  # round 2: re-review against the plan
+peersight letter plan.json --title "My paper" -o response.md  # response-to-reviewers draft
+```
+
+Batch and local web UI:
+
+```bash
+peersight batch ./papers --out-dir ./reviews --reviewers 2
+peersight web                                        # http://127.0.0.1:8765/
+```
+
+Run `peersight --help` for every option.
+
+### Python API
+
+```python
+import peersight
+
+result = peersight.review("paper.txt", venue_file="venue.txt")
+print(result["recommendation"])
+```
+
+`review()` returns a dictionary. It raises `peersight.ReviewError` if no review could be produced. See the [API reference](website/docs/api.md) for the stability policy.
+
+## Configuration
+
+PeerSight reads environment variables, and a `.env` file if it finds one (`PEERSIGHT_ENV` names an explicit file). A malformed numeric value falls back to its default instead of stopping the program.
 
 ```dotenv
-# --- REQUIRED ---
-# Specify the Ollama model to use by default
-# Make sure Ollama is serving this model!
-OLLAMA_MODEL="llama3:latest" # Or deepseek-coder:latest, mistral:latest, etc.
-OLLAMA_TIMEOUT=120 # Seconds to wait for one response (raise for long papers)
+PEERSIGHT_PROVIDER=ollama          # ollama | openai | anthropic
+OLLAMA_API_URL=http://localhost:11434/api/generate
+OLLAMA_MODEL=llama3:latest
+OLLAMA_TIMEOUT=120                 # seconds per request
 
-# --- OPTIONAL ---
-# Override the default Ollama API endpoint if needed
-# OLLAMA_API_URL="http://custom-host:11434/api/generate"
+# Cloud providers (optional). Keys are read from the environment only.
+PEERSIGHT_MODEL=
+PEERSIGHT_OPENAI_BASE_URL=https://api.openai.com/v1
+PEERSIGHT_API_KEY=
+ANTHROPIC_API_KEY=
 
-# Override default generation parameters
-# OLLAMA_TEMPERATURE=0.5  # Default: 0.7 (Lower = more deterministic)
-# OLLAMA_TOP_K=40         # Default: -1 (disabled) (Consider only top K tokens)
-# OLLAMA_TOP_P=0.9        # Default: -1.0 (disabled) (Consider tokens cumulative prob > P)
-
-# Warning threshold for long papers (characters)
-# MAX_PAPER_LENGTH_WARN_THRESHOLD=20000 # Default: 15000
+PEERSIGHT_CONTEXT_TOKENS=8192      # the model's context window
+PEERSIGHT_TPM_LIMIT=0              # tokens per minute; 0 disables pacing
 ```
 
-**Command-Line Overrides:**
+The full list is in the [provider guide](website/docs/providers.md).
 
-You can override the model, API URL, temperature, top-k, and top-p for a single run using CLI flags:
+## Docker
 
 ```bash
---model "model-name:tag"
-# e.g., --model "llama3:8b"
-# e.g., --model "deepseek-coder:latest"
+docker build -t peersight:1.0.0 .
+docker run --rm -v "$PWD/papers:/papers" peersight:1.0.0 paper.txt --json
+docker run --rm -p 8765:8765 peersight:1.0.0 web --host 0.0.0.0
 ```
+
+The image contains no model. Point `OLLAMA_API_URL` at an Ollama server on the host, or pass a cloud provider key with `-e`. The container runs as a non-root user.
+
+## Privacy and security
+
+- **Where the paper goes.** With Ollama running on your machine, the paper stays there. A remote Ollama server, or any cloud provider, receives the paper text. Read that service's terms before you submit an unpublished manuscript.
+- **Untrusted paper text.** A paper can contain instructions aimed at the reviewer. Each prompt wraps the paper in boundary tags with a random token, and suspicious phrases are logged.
+- **Local web UI.** It binds to `127.0.0.1`, refuses requests with a non-local `Host` header, and refuses form posts from other websites.
+- **Keys.** API keys come from the environment only. They are not written to logs, files, or output.
+
+The security audit and its findings are in [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md).
+
+## Evaluation status
+
+The repository contains an evaluation harness in [`evaluation/`](evaluation/README.md). It samples papers with known venue decisions from the public PeerRead dataset (ICLR 2017) and runs the review pipeline on them.
+
+**No accuracy figure is published for PeerSight.** The harness, its tests, and its license gate are in place. Results are not committed and are not reported until the data license is confirmed and the run is complete. Treat any output as an unvalidated pre-review.
+
+## Development
 
 ```bash
---api-url "http://host:port/api/endpoint"
-# e.g., --api-url "http://localhost:11434/api/generate"
+pip install -e ".[dev]"
+pytest                                      # tests and coverage (gate: 80%)
+ruff check . && black --check .            # lint and format
+python -m build && twine check dist/*      # distribution check
 ```
 
-```bash
--t TEMPERATURE or --temperature TEMPERATURE (e.g., -t 0.5)
-# e.g., --temperature 0.3
-# e.g., -t 0.7
-```
+The project uses stacked version branches, one pull request and one tag per version, and a strict merge gate between versions. See [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`website/docs/development.md`](website/docs/development.md).
 
-```bash
---top-k K (e.g., --top-k 40)
-# e.g., --top-k 20
-# e.g., --top-k 0
-```
+## Project status
 
-```bash
---top-p P (e.g., --top-p 0.9)
-# e.g., --top-p 0.95
-```
+PeerSight is at **version 1.0.0**. The public API (`peersight.review`, `peersight.ReviewError`), the command-line options, and the JSON output keys are stable within the 1.x line. Changes to them go through a major version.
 
-CLI flags take precedence over .env settings.
+## License
 
-## 🚀 Installation
-
-Ensure you have Python >= 3.9 and pip installed. Ollama must also be installed and running separately (ollama.com).
-
-- Clone the repository:
-```bash
-git clone https://github.com/RAHAMNIabdelkaderseifelislem/PeerSight
-cd PeerSight
-```
-
-- Create and activate a virtual environment:
-
-```bash
-python -m venv venv
-# Windows
-.\venv\Scripts\activate
-# macOS/Linux
-# source venv/bin/activate
-```
-
-- Install the package:
-
-    - For regular use:
-
-    ```bash
-    pip install .
-    ```
-
-    - For development (includes testing and quality tools):
-
-    ```bash
-    pip install -e .[dev]
-    ```
-
-- Set up .env: Copy the example above into a .env file in the project root and set your desired OLLAMA_MODEL.
-
-* (Crucial) Ensure Ollama is running and the model specified in your config (OLLAMA_MODEL) is downloaded and available (e.g., ollama run llama3).
-
-## 🛠️ Usage
-
-Once installed, use the peersight command.
-
-Basic:
-
-* Review paper, print Text output to console
-```bash
-peersight path/to/your/paper.txt
-```
-
-* Get help/see all options
-```bash
-peersight --help
-```
-
-* Check version
-```bash
-peersight --version
-```
-
-**Reference Handling (Experimental):**
-
-```bash
-# Attempt to extract references (results currently logged)
-peersight --check-references path/to/your/paper.txt
-
-# Combine with other flags
-peersight -v --check-references --json path/to/paper.pdf -o review_with_refs.json**Reference Handling (Experimental):**
-
-```bash
-# Attempt to extract references (results currently logged)
-peersight --check-references path/to/your/paper.txt
-
-# Combine with other flags
-peersight -v --check-references --json path/to/paper.pdf -o review_with_refs.json
-```
-
-### Output Control:
-
-* Save Text review to a file
-```bash
-peersight path/to/paper.txt -o output/review.md
-```
-
-* Output JSON to console
-```bash
-peersight --json path/to/paper.txt
-```
-
-* Save JSON review to a file
-```bash
-peersight --json path/to/paper.txt -o output/review.json
-```
-
-### LLM Control:
-
-* Use a different model for this run
-```bash
-peersight --model "mistral:latest" path/to/paper.txt
-```
-
-* Adjust temperature for less randomness
-```bash
-peersight -t 0.3 path/to/paper.txt
-```
-
-* Use nucleus sampling
-```bash
-peersight --top-p 0.95 path/to/paper.txt
-```
-
-### Combine options
-* Use a different model, save JSON output to a file, and set temperature
-```bash
-peersight --model "llama3:8b" -t 0.5 --json path/to/paper.txt -o reviews/paper1_llama3.json
-```
-
-### Verbose Logging:
-
-* See DEBUG level logs (useful for troubleshooting)
-```bash
-peersight -v path/to/paper.txt
-```
-
-## 📝 Output Formats
-
-* Text (Default): Human-readable Markdown-like text with standard headers (## Summary, etc.). Suitable for quick reading or pasting into documents.
-
-* JSON (--json): Structured JSON object with keys summary, strengths, weaknesses, and recommendation. Useful for programmatic access or integration with other tools.
-```json
-{
-    "summary": "The paper discusses...",
-    "strengths": "- Strength 1...\n- Strength 2...",
-    "weaknesses": "- Weakness 1...\n- Weakness 2...",
-    "recommendation": "Minor Revision"
-}
-```
-
-## ⚠️ Limitations
-
-* **Input Length:** Very long papers may exceed the LLM's context window or Ollama's processing limits, potentially leading to poor results or errors (a warning is issued). Chunking is not yet implemented.
-
-* **LLM Consistency:** The quality and adherence to instructions depend heavily on the specific LLM used (model, size) and its inherent variability. Results may differ between runs, especially with higher temperatures.
-
-* **Factuality/Citation Check:** PeerSight does not verify the factual accuracy of the paper's claims or check citations. It simulates the review based on the provided text only.
-
-* **Deep Understanding:** As an AI simulation, it lacks the deep domain expertise and nuanced understanding of a human expert in a specific field.
-
-* **No Feedback Loop:** Does not currently support incorporating reviewer comments back into revisions.
-
-*   **Reference Extraction:** The current reference extraction (`--check-references`) is highly experimental and uses basic heuristics. It will struggle with diverse or poorly formatted reference lists in plain text or PDFs. Accuracy is not guaranteed. Full reference validation and analysis are future work.
-
-## 🔧 Development
-
-* Install dev dependencies:
-```bash
-pip install -e .[dev]
-```
-
-* Install pre-commit hooks:
-```bash
-python -m pre_commit install
-```
-
-* Run tests:
-```bash
-pytest
-```
-
-* Run linters/formatters:
-```bash
-ruff check --fix . and black .
-```
+MIT. See [LICENSE](LICENSE).

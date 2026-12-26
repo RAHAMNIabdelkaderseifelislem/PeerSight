@@ -6,6 +6,13 @@ sidebar_position: 7
 
 Available from v0.5. The public names are `peersight.review` and `peersight.ReviewError`. Anything under `peersight.core` or other internal modules may change.
 
+## Stability (from 1.0.0)
+
+- `peersight.review`, its keyword arguments, its return keys, and `peersight.ReviewError` are stable within the 1.x line. A breaking change needs a new major version.
+- Adding an optional keyword argument or a new return key is not breaking.
+- The command-line options and the JSON output keys follow the same rule.
+- Modules other than `peersight.api`, such as `peersight.core`, are internal and may change in any release.
+
 ```python
 import peersight
 
