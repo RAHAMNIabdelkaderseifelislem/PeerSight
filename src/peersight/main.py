@@ -392,6 +392,10 @@ def show_config() -> str:
     return "\n".join(lines)
 
 
+class _Abort(Exception):
+    """Raised inside run() for a handled failure that sets exit code 1."""
+
+
 def run():
     """Main entry point for the CLI application."""
     setup_logging()  # Configure logging first
@@ -544,7 +548,7 @@ def run():
                     f"Could not load previous plan '{args.previous_plan}': {e}"
                 )
                 print(f"Error: could not load previous plan: {e}", file=sys.stderr)
-                sys.exit(1)
+                raise _Abort() from e
 
         # --- Invoke Core Logic ---
         core_success, result_data = core.generate_review(
@@ -595,6 +599,10 @@ def run():
             )
             exit_code = 1  # Same code for core or output failure? Maybe distinguish? Let's use 1 for now.
 
+    except _Abort:
+        # A handled failure. Set the exit code here: a sys.exit() inside this
+        # block would be overridden by the finally clause below.
+        exit_code = 1
     except Exception as e:
         logger.critical(f"An unexpected critical error occurred: {e}", exc_info=True)
         print(
